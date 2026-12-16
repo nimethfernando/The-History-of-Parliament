@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: "Cormorant Garamond";
+  --font-serif-body: "Source Serif 4";
+  --font-sans: "Plus Jakarta Sans";
+  --bg-ivory: #f5f5eb;
+  --bg-paper: #ffffff;
+  --bg-parchment: #faf8f2;
+  --ink-primary: #1c2026;
+  --ink-secondary: #4a515a;
+  --ink-muted: #6c727a;
+  --royal-blue: #3c4489;
+  --glass-blue: #b5edf5;
+  --forest-green: #26523c;
+  --maroon: #8a2940;
+  --charcoal-dropdown: #303030;
+  --border-hairline: rgba(28, 32, 38, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+}
+
+.font-serif-body {
+  font-family: var(--font-serif-body), Georgia, "Times New Roman", serif;
+}
+
+.font-ui {
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* Signature repeating portcullis-chevron trim beneath the Royal Blue Explore banner */
+.hop-blue-arrows {
+  height: 22px;
+  width: 100%;
+  background-color: var(--bg-ivory);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='22' viewBox='0 0 32 22'%3E%3Cpath d='M0 0h32v4L16 18 0 4V0z' fill='%233c4489'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: top left;
+}
+
+/* Long-form reading typography inspired by The History Blog + History of Parliament */
+.article-prose {
+  font-family: var(--font-serif-body), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.78;
+  color: #1f242b;
+}
+
+.article-prose p {
+  margin-bottom: 1.45rem;
+}
+
+.article-prose p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 3.7rem;
+  line-height: 0.85;
+  padding-right: 0.55rem;
+  padding-top: 0.25rem;
+  font-weight: 700;
+  color: var(--royal-blue);
+}
+
+.article-prose h2 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.85rem;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 2.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.article-prose blockquote {
+  border-left: 3px solid var(--maroon);
+  padding: 0.4rem 0 0.4rem 1.35rem;
+  margin: 1.85rem 0;
+  font-style: italic;
+  font-size: 1.22rem;
+  line-height: 1.6;
+  color: #2f3640;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.article-prose ul {
+  margin: 1.2rem 0 1.6rem 1.35rem;
+  list-style-type: disc;
+}
+
+.article-prose li {
+  margin-bottom: 0.55rem;
+  padding-left: 0.3rem;
+}
+
+.hop-vertical-dotted {
+  background-image: linear-gradient(to bottom, rgba(28, 32, 38, 0.3) 45%, transparent 45%);
+  background-size: 1px 8px;
+  background-repeat: repeat-y;
+}
