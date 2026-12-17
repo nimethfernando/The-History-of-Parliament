@@ -78,6 +78,9 @@ web_modules/
 .next
 out
 
+# Local CMS runtime store (auto-bootstrapped; use HOP_DATA_DIR in production)
+data/
+
 # Nuxt.js build / generate output
 .nuxt
 dist

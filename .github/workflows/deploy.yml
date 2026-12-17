@@ -1,0 +1,54 @@
+name: Deploy Next.js App to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint, typecheck, and unit tests
+        run: |
+          npm run lint
+          npx tsc --noEmit
+          npm test
+
+      - name: Verify production Next.js build
+        run: npm run build
+
+      - name: Install Hostinger API CLI
+        run: |
+          curl -fsSL https://github.com/hostinger/api-cli/releases/latest/download/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Deploy Node.js app to Hostinger
+        env:
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+          HOSTINGER_DOMAIN: ${{ secrets.HOSTINGER_DOMAIN }}
+        run: |
+          hostinger up . \
+            --domain "$HOSTINGER_DOMAIN" \
+            --type nodejs \
+            --app-type next \
+            --node-version 22 \
+            --package-manager npm \
+            --build-script build \
+            --yes \
+            --no-input \
+            --message "Deploy commit ${GITHUB_SHA::7}"
