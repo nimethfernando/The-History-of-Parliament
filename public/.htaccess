@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Protect internal PHP data files if accessed directly
+  RewriteRule ^api/data/ - [F,L]
+
+  # Serve existing static files and prebuilt directories directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Fallback for newly created CMS article slugs (/articles/<slug>/)
+  RewriteRule ^articles/([^/]+)/?$ /articles/view/index.html [L]
+</IfModule>

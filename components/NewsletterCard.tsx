@@ -18,11 +18,17 @@ export function NewsletterCard({ compact = false }: NewsletterCardProps) {
     setFeedback("");
 
     try {
-      const res = await fetch("/api/subscribers", {
+      const res = await fetch("/api/subscribers.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),
       });
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        setStatus("error");
+        setFeedback("Subscription endpoint requires PHP hosting (active on Hostinger).");
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setStatus("error");

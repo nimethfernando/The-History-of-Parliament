@@ -2,10 +2,16 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Minus } from "lucide-react";
-import { Article, FacetCount, TaxonomySummary } from "@/lib/types";
+import { Article, FacetCount } from "@/lib/types";
 import { formatEditorialDate } from "@/lib/date-format";
+import {
+  computeTaxonomySummary,
+  fetchLiveArticles,
+  filterArticlesList,
+  getArticleHref,
+} from "@/lib/article-utils";
 
 export type ExploreFacetKey =
   | "theme"
@@ -88,13 +94,28 @@ const UNDERSTANDING_ITEMS = [
 ];
 
 interface ExploreClientProps {
-  taxonomy: TaxonomySummary;
-  articles: Article[];
+  initialArticles: Article[];
 }
 
-export function ExploreClient({ taxonomy, articles }: ExploreClientProps) {
+export function ExploreClient({ initialArticles }: ExploreClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [allArticles, setAllArticles] = useState<Article[]>(initialArticles);
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveArticles().then((live) => {
+      if (active && live !== null) {
+        setAllArticles(live);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const articles = filterArticlesList(allArticles, { status: "published" });
+  const taxonomy = computeTaxonomySummary(allArticles);
 
   const paramFacet = searchParams.get("facet") as ExploreFacetKey | null;
   const activeFacet: ExploreFacetKey =
@@ -321,7 +342,7 @@ export function ExploreClient({ taxonomy, articles }: ExploreClientProps) {
               {matchingArticles.map((art) => (
                 <Link
                   key={art.id}
-                  href={`/articles/${art.slug}`}
+                  href={getArticleHref(art.slug)}
                   className="group border border-[rgba(28,32,38,0.12)] bg-[#faf8f2] hover:border-[#3c4489] transition-colors flex flex-col"
                 >
                   <div className="aspect-[16/10] overflow-hidden bg-[#eae8dc]">

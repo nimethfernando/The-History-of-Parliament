@@ -14,7 +14,8 @@ import "@fontsource/plus-jakarta-sans/700.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { getTaxonomySummary } from "@/lib/articles-store";
+import { SEED_ARTICLES } from "@/lib/seed-data";
+import { computeTaxonomySummary } from "@/lib/article-utils";
 
 export const metadata: Metadata = {
   title: {
@@ -25,14 +26,12 @@ export const metadata: Metadata = {
     "An authoritative public-history editorial and research hub publishing accessible articles on political, social, cultural, and local history.",
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const taxonomy = await getTaxonomySummary();
+  const taxonomy = computeTaxonomySummary(SEED_ARTICLES);
 
   return (
     <html lang="en">

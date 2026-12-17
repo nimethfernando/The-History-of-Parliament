@@ -1,23 +1,16 @@
 import { AdminCmsClient } from "@/components/AdminCmsClient";
-import { getAllArticles, getSubscribers } from "@/lib/articles-store";
-
-export const dynamic = "force-dynamic";
+import { SEED_ARTICLES } from "@/lib/seed-data";
 
 export const metadata = {
   title: "Admin CMS",
   description: "Manage, feature, tag, and publish articles.",
 };
 
-export default async function AdminPage() {
-  const [articles, subscribers] = await Promise.all([
-    getAllArticles({ includeDrafts: true }),
-    getSubscribers(),
-  ]);
-
+export default function AdminPage() {
   return (
     <AdminCmsClient
-      initialArticles={articles}
-      initialSubscribers={subscribers}
+      initialArticles={SEED_ARTICLES}
+      initialSubscribers={[]}
     />
   );
 }

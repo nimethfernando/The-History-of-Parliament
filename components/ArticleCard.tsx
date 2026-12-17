@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { Article } from "@/lib/types";
 import { formatEditorialDate } from "@/lib/date-format";
+import { getArticleHref } from "@/lib/article-utils";
 
 interface ArticleCardProps {
   article: Article;
 }
 
 export function ArticleCard({ article }: ArticleCardProps) {
+  const href = getArticleHref(article.slug);
   return (
     <article className="group py-7 first:pt-2 border-b border-[rgba(28,32,38,0.14)] last:border-b-0">
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
         <Link
-          href={`/articles/${article.slug}`}
+          href={href}
           className="sm:col-span-5 block overflow-hidden bg-[#eae8dc] aspect-[16/10]"
         >
           <img
@@ -40,7 +42,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
             </div>
 
             <h3 className="font-display text-[1.65rem] sm:text-[1.85rem] font-bold leading-[1.16] text-[#1c2026] group-hover:text-[#3c4489] transition-colors mb-2">
-              <Link href={`/articles/${article.slug}`}>{article.title}</Link>
+              <Link href={href}>{article.title}</Link>
             </h3>
 
             <p className="text-[0.95rem] text-[#4a515a] leading-relaxed line-clamp-3 mb-3.5">
@@ -62,7 +64,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
             </div>
 
             <Link
-              href={`/articles/${article.slug}`}
+              href={href}
               className="inline-flex items-center px-3.5 py-1.5 bg-[#26523c] hover:bg-[#1c2026] text-white text-xs font-semibold tracking-wide transition-colors"
             >
               Continue reading &raquo;

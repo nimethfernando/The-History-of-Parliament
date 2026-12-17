@@ -1,8 +1,6 @@
 import { Suspense } from "react";
 import { ExploreClient } from "@/components/ExploreClient";
-import { getAllArticles, getTaxonomySummary } from "@/lib/articles-store";
-
-export const dynamic = "force-dynamic";
+import { SEED_ARTICLES } from "@/lib/seed-data";
 
 export const metadata = {
   title: "Explore Archive",
@@ -10,15 +8,10 @@ export const metadata = {
     "Browse articles by Theme, Period, Prime Minister, Monarch, and Collection.",
 };
 
-export default async function ExplorePage() {
-  const [taxonomy, articles] = await Promise.all([
-    getTaxonomySummary(),
-    getAllArticles({ includeDrafts: false }),
-  ]);
-
+export default function ExplorePage() {
   return (
     <Suspense fallback={<div className="max-w-[1240px] mx-auto p-10">Loading archive...</div>}>
-      <ExploreClient taxonomy={taxonomy} articles={articles} />
+      <ExploreClient initialArticles={SEED_ARTICLES} />
     </Suspense>
   );
 }

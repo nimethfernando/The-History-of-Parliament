@@ -14,6 +14,7 @@ import {
 import { ArticleCard } from "./ArticleCard";
 import { NewsletterCard } from "./NewsletterCard";
 import { formatEditorialDate } from "@/lib/date-format";
+import { getArticleHref } from "@/lib/article-utils";
 
 interface ArticleFeedClientProps {
   articles: Article[];
@@ -336,7 +337,7 @@ export function ArticleFeedClient({
               {sidebarItems.map((item) => (
                 <Link
                   key={item.id}
-                  href={`/articles/${item.slug}`}
+                  href={getArticleHref(item.slug)}
                   className="group flex items-start gap-3.5 pb-3.5 border-b border-[rgba(28,32,38,0.1)] last:border-b-0 last:pb-0"
                 >
                   <img

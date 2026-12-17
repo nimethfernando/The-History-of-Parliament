@@ -11,6 +11,7 @@ import {
   FacetCount,
   SUBJECTS,
 } from "@/lib/types";
+import { fetchLiveMeta } from "@/lib/article-utils";
 
 interface SiteHeaderProps {
   stateCounts: FacetCount[];
@@ -90,8 +91,22 @@ function HeaderContent({ stateCounts, subjectCounts }: SiteHeaderProps) {
 
   const [openMenu, setOpenMenu] = useState<"explore" | "state" | "subject" | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [liveStateCounts, setLiveStateCounts] = useState<FacetCount[]>(stateCounts);
+  const [liveSubjectCounts, setLiveSubjectCounts] = useState<FacetCount[]>(subjectCounts);
 
   const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveMeta().then((meta) => {
+      if (!active || !meta) return;
+      setLiveStateCounts(meta.states);
+      setLiveSubjectCounts(meta.subjects);
+    });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -103,18 +118,18 @@ function HeaderContent({ stateCounts, subjectCounts }: SiteHeaderProps) {
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  const stateCountMap = new Map(stateCounts.map((s) => [s.label, s.count]));
-  const subjectCountMap = new Map(subjectCounts.map((s) => [s.label, s.count]));
+  const stateCountMap = new Map(liveStateCounts.map((s) => [s.label, s.count]));
+  const subjectCountMap = new Map(liveSubjectCounts.map((s) => [s.label, s.count]));
 
   const allStates = Array.from(
     new Set([
       ...APPALACHIAN_AND_REGIONAL_STATES,
-      ...stateCounts.map((s) => s.label),
+      ...liveStateCounts.map((s) => s.label),
     ])
   ).sort((a, b) => a.localeCompare(b));
 
   const allSubjects = Array.from(
-    new Set([...SUBJECTS, ...subjectCounts.map((s) => s.label)])
+    new Set([...SUBJECTS, ...liveSubjectCounts.map((s) => s.label)])
   );
 
   function navigateWithFilter(key: string, value: string) {

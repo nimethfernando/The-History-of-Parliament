@@ -1,4 +1,4 @@
-name: Deploy Next.js App to Hostinger
+name: Build and Deploy to Hostinger via FTP
 
 on:
   push:
@@ -23,32 +23,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run lint, typecheck, and unit tests
+      - name: Run lint, typegen, typecheck, and tests
         run: |
           npm run lint
+          npx next typegen
           npx tsc --noEmit
           npm test
 
-      - name: Verify production Next.js build
+      - name: Build Next.js static export + PHP APIs
         run: npm run build
 
-      - name: Install Hostinger API CLI
-        run: |
-          curl -fsSL https://github.com/hostinger/api-cli/releases/latest/download/install.sh | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Deploy Node.js app to Hostinger
-        env:
-          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
-          HOSTINGER_DOMAIN: ${{ secrets.HOSTINGER_DOMAIN }}
-        run: |
-          hostinger up . \
-            --domain "$HOSTINGER_DOMAIN" \
-            --type nodejs \
-            --app-type next \
-            --node-version 22 \
-            --package-manager npm \
-            --build-script build \
-            --yes \
-            --no-input \
-            --message "Deploy commit ${GITHUB_SHA::7}"
+      - name: Deploy ./out/ to Hostinger via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./out/
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            api/data/**

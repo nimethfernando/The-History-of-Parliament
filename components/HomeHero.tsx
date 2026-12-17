@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, PenSquare } from "lucide-react";
 import { Article } from "@/lib/types";
 import { formatEditorialDate } from "@/lib/date-format";
+import { getArticleHref } from "@/lib/article-utils";
 
 interface HomeHeroProps {
   featuredArticles: Article[];
@@ -88,7 +89,7 @@ export function HomeHero({ featuredArticles, fallbackArticles }: HomeHeroProps) 
 
             <h1 className="font-display text-3xl sm:text-[2.65rem] lg:text-[2.95rem] font-bold leading-[1.08] text-white mb-3">
               <Link
-                href={`/articles/${primary.slug}`}
+                href={getArticleHref(primary.slug)}
                 className="hover:text-[#b5edf5] transition-colors"
               >
                 {primary.title}
@@ -107,7 +108,7 @@ export function HomeHero({ featuredArticles, fallbackArticles }: HomeHeroProps) 
               </div>
 
               <Link
-                href={`/articles/${primary.slug}`}
+                href={getArticleHref(primary.slug)}
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#ffffff] text-[#1c2026] hover:bg-[#b5edf5] text-xs uppercase tracking-[0.1em] font-bold transition-colors"
               >
                 <span>Read Feature</span>
@@ -139,7 +140,7 @@ export function HomeHero({ featuredArticles, fallbackArticles }: HomeHeroProps) 
                   className="group grid grid-cols-12 gap-3.5 pb-5 border-b border-white/10 last:border-b-0 last:pb-0 items-start"
                 >
                   <Link
-                    href={`/articles/${item.slug}`}
+                    href={getArticleHref(item.slug)}
                     className="col-span-4 aspect-[4/3] overflow-hidden bg-black/40 block"
                   >
                     <img
@@ -153,7 +154,7 @@ export function HomeHero({ featuredArticles, fallbackArticles }: HomeHeroProps) 
                       {item.century} &bull; {item.state}
                     </div>
                     <h3 className="font-display text-[1.12rem] font-bold leading-snug text-white group-hover:text-[#b5edf5] transition-colors">
-                      <Link href={`/articles/${item.slug}`}>{item.title}</Link>
+                      <Link href={getArticleHref(item.slug)}>{item.title}</Link>
                     </h3>
                     <p className="text-[0.74rem] text-white/60 mt-1">
                       {formatEditorialDate(item.publishedAt)}

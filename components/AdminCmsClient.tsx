@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import {
   CheckCircle2,
   Eye,
@@ -28,6 +28,11 @@ import {
   THEMES,
 } from "@/lib/types";
 import { formatEditorialDate } from "@/lib/date-format";
+import {
+  fetchLiveArticles,
+  fetchLiveSubscribers,
+  getArticleHref,
+} from "@/lib/article-utils";
 import { MarkdownRenderer } from "./MarkdownRenderer";
 
 interface AdminCmsClientProps {
@@ -125,7 +130,7 @@ export function AdminCmsClient({
   initialSubscribers,
 }: AdminCmsClientProps) {
   const [articles, setArticles] = useState<Article[]>(initialArticles);
-  const [subscribers] = useState<Subscriber[]>(initialSubscribers);
+  const [subscribers, setSubscribers] = useState<Subscriber[]>(initialSubscribers);
   const [activeTab, setActiveTab] = useState<"articles" | "compose" | "batch" | "subscribers">(
     "articles"
   );
@@ -141,12 +146,53 @@ export function AdminCmsClient({
     null
   );
 
+  useEffect(() => {
+    let active = true;
+    fetchLiveArticles().then((live) => {
+      if (active && live !== null) {
+        setArticles(live);
+      }
+    });
+    fetchLiveSubscribers().then((subs) => {
+      if (active && subs !== null) {
+        setSubscribers(subs);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   async function refreshArticles() {
-    const res = await fetch("/api/articles?status=all&limit=50");
-    if (res.ok) {
-      const data = await res.json();
-      setArticles(data.items || []);
+    const live = await fetchLiveArticles();
+    if (live !== null) {
+      setArticles(live);
     }
+  }
+
+  async function callPhpApi<T>(url: string, body: unknown): Promise<{ ok: boolean; data: T | null; error?: string }> {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      return {
+        ok: false,
+        data: null,
+        error: "PHP backend not active here (works live on Hostinger PHP 8.3 hosting).",
+      };
+    }
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        ok: false,
+        data,
+        error: data.details?.join(" ") || data.error || "Request failed.",
+      };
+    }
+    return { ok: true, data };
   }
 
   function showNotice(type: "success" | "error", text: string) {
@@ -221,22 +267,12 @@ export function AdminCmsClient({
 
     try {
       const endpoint = form.editingSlug
-        ? `/api/articles/${encodeURIComponent(form.editingSlug)}`
-        : "/api/articles";
-      const method = form.editingSlug ? "PATCH" : "POST";
+        ? `/api/articles.php?_method=PATCH&slug=${encodeURIComponent(form.editingSlug)}`
+        : "/api/articles.php";
 
-      const res = await fetch(endpoint, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        showNotice(
-          "error",
-          data.details?.join(" ") || data.error || "Could not save article."
-        );
+      const result = await callPhpApi<{ article: Article }>(endpoint, payload);
+      if (!result.ok || !result.data) {
+        showNotice("error", result.error || "Could not save article.");
         return;
       }
 
@@ -244,8 +280,8 @@ export function AdminCmsClient({
       showNotice(
         "success",
         form.editingSlug
-          ? `Updated "${data.article.title}"`
-          : `Published "${data.article.title}"`
+          ? `Updated "${result.data.article.title}"`
+          : `Published "${result.data.article.title}"`
       );
       setActiveTab("articles");
     } catch {
@@ -258,15 +294,14 @@ export function AdminCmsClient({
   async function toggleFeatured(article: Article) {
     setBusy(true);
     try {
-      const res = await fetch(`/api/articles/${encodeURIComponent(article.slug)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const result = await callPhpApi<{ article: Article }>(
+        `/api/articles.php?_method=PATCH&slug=${encodeURIComponent(article.slug)}`,
+        {
           featured: !article.featured,
-          featuredRank: !article.featured ? 2 : undefined,
-        }),
-      });
-      if (res.ok) {
+          featuredRank: !article.featured ? 2 : null,
+        }
+      );
+      if (result.ok) {
         await refreshArticles();
         showNotice(
           "success",
@@ -274,6 +309,8 @@ export function AdminCmsClient({
             ? `Marked "${article.title}" as Featured.`
             : `Removed "${article.title}" from Featured.`
         );
+      } else {
+        showNotice("error", result.error || "Could not update feature flag.");
       }
     } finally {
       setBusy(false);
@@ -285,14 +322,15 @@ export function AdminCmsClient({
     const nextStatus: ArticleStatus =
       article.status === "published" ? "draft" : "published";
     try {
-      const res = await fetch(`/api/articles/${encodeURIComponent(article.slug)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: nextStatus }),
-      });
-      if (res.ok) {
+      const result = await callPhpApi<{ article: Article }>(
+        `/api/articles.php?_method=PATCH&slug=${encodeURIComponent(article.slug)}`,
+        { status: nextStatus }
+      );
+      if (result.ok) {
         await refreshArticles();
         showNotice("success", `Article status changed to ${nextStatus}.`);
+      } else {
+        showNotice("error", result.error || "Could not change status.");
       }
     } finally {
       setBusy(false);
@@ -302,13 +340,16 @@ export function AdminCmsClient({
   async function handleDelete(article: Article) {
     setBusy(true);
     try {
-      const res = await fetch(`/api/articles/${encodeURIComponent(article.slug)}`, {
-        method: "DELETE",
-      });
-      if (res.ok) {
+      const result = await callPhpApi<{ deleted: boolean }>(
+        `/api/articles.php?_method=DELETE&slug=${encodeURIComponent(article.slug)}`,
+        {}
+      );
+      if (result.ok) {
         setConfirmDeleteSlug(null);
         await refreshArticles();
         showNotice("success", `Deleted "${article.title}".`);
+      } else {
+        showNotice("error", result.error || "Could not delete article.");
       }
     } finally {
       setBusy(false);
@@ -337,14 +378,14 @@ export function AdminCmsClient({
         body = { action: "import", articles: parsed };
       }
 
-      const res = await fetch("/api/articles/batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        showNotice("error", data.details?.join(" ") || data.error || "Batch action failed.");
+      const result = await callPhpApi<{
+        created?: number;
+        updated?: number;
+        count?: number;
+      }>("/api/batch.php", body);
+
+      if (!result.ok || !result.data) {
+        showNotice("error", result.error || "Batch action failed.");
         return;
       }
 
@@ -353,11 +394,11 @@ export function AdminCmsClient({
       if (action === "import") {
         showNotice(
           "success",
-          `Batch imported: ${data.created} created, ${data.updated} updated.`
+          `Batch imported: ${result.data.created ?? 0} created, ${result.data.updated ?? 0} updated.`
         );
         setActiveTab("articles");
       } else if (action === "reset-seed") {
-        showNotice("success", `Restored ${data.count} starter sample articles.`);
+        showNotice("success", `Restored ${result.data.count ?? 0} starter sample articles.`);
       } else {
         showNotice("success", "Archive cleared to empty state.");
       }
@@ -576,7 +617,7 @@ export function AdminCmsClient({
                     >
                       <td className="py-3.5 px-4 max-w-sm">
                         <Link
-                          href={`/articles/${art.slug}`}
+                          href={getArticleHref(art.slug)}
                           className="font-display text-lg font-bold text-[#1c2026] hover:text-[#3c4489] leading-snug block"
                         >
                           {art.title}
@@ -641,7 +682,7 @@ export function AdminCmsClient({
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <Link
-                            href={`/articles/${art.slug}`}
+                            href={getArticleHref(art.slug)}
                             className="p-1.5 border border-[rgba(28,32,38,0.2)] hover:border-[#26523c] text-[#1c2026]"
                             title="View article"
                           >
