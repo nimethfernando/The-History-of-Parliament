@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { Search } from "lucide-react";
 import { PortcullisEmblem } from "./PortcullisEmblem";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export function SiteFooter() {
   const router = useRouter();
@@ -166,6 +167,13 @@ export function SiteFooter() {
                 <Search className="w-4 h-4" />
               </button>
             </form>
+
+            <address className="not-italic text-xs text-[#404040] leading-relaxed mt-4 md:text-center">
+              {SITE_CONFIG.address.street}
+              <br />
+              {SITE_CONFIG.address.city}, {SITE_CONFIG.address.state}{" "}
+              {SITE_CONFIG.address.postalCode}
+            </address>
           </div>
         </div>
       </div>
