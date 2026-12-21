@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const HOP_CENTURIES = ['Pre-1700', '1700s', '1800s', '1900s', '2000s'];
-const HOP_PERIODS = ['Medieval', 'Tudor', 'Stuart', 'Interregnum', 'Georgian', 'Victorian', 'Modern'];
+const HOP_PERIODS = ['Pre-1700', '1700s', '1800s', '1900s', '2000s'];
 
 function hop_data_dir(): string {
     return __DIR__ . DIRECTORY_SEPARATOR . 'data';
@@ -162,14 +161,11 @@ function hop_taxonomy_summary(array $articles): array {
     return [
         'totalPublished' => count($published),
         'totalDrafts' => count($drafts),
-        'centuries' => hop_build_facet_counts(array_column($published, 'century'), HOP_CENTURIES),
-        'subjects' => hop_build_facet_counts(array_column($published, 'subject')),
-        'states' => hop_build_facet_counts(array_column($published, 'state')),
         'themes' => hop_build_facet_counts(array_column($published, 'theme')),
         'periods' => hop_build_facet_counts(array_column($published, 'period'), HOP_PERIODS),
-        'primeMinisters' => hop_build_facet_counts(array_column($published, 'primeMinister')),
-        'monarchs' => hop_build_facet_counts(array_column($published, 'monarch')),
-        'collections' => hop_build_facet_counts(array_column($published, 'collection')),
+        'people' => hop_build_facet_counts(array_column($published, 'people')),
+        'places' => hop_build_facet_counts(array_column($published, 'places')),
+        'things' => hop_build_facet_counts(array_column($published, 'things')),
     ];
 }
 
@@ -197,30 +193,16 @@ function hop_validate_article_input(array $input, bool $isPartial = false): arra
         }
     }
 
-    if (!$isPartial || array_key_exists('century', $input)) {
-        $century = (string)($input['century'] ?? '');
-        if (!in_array($century, HOP_CENTURIES, true)) {
-            $errors[] = 'Invalid century selection.';
-        }
-    }
-
-    if (!$isPartial || array_key_exists('period', $input)) {
-        $period = (string)($input['period'] ?? '');
-        if (!in_array($period, HOP_PERIODS, true)) {
-            $errors[] = 'Invalid period selection.';
-        }
-    }
-
     if (array_key_exists('publishedAt', $input) && $input['publishedAt'] !== '') {
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$input['publishedAt'])) {
             $errors[] = 'Date must be YYYY-MM-DD.';
         }
     }
 
-    foreach (['subject', 'state', 'theme', 'collection'] as $requiredField) {
+    foreach (['theme', 'period', 'people', 'places', 'things'] as $requiredField) {
         if (!$isPartial || array_key_exists($requiredField, $input)) {
             if (strlen(trim((string)($input[$requiredField] ?? ''))) < 2) {
-                $errors[] = ucfirst($requiredField) . ' is required.';
+                $errors[] = ucfirst($requiredField) . ' tag is required.';
             }
         }
     }
@@ -255,23 +237,20 @@ function hop_build_new_article(array $input, array $existingArticles): array {
         'excerpt' => trim((string)$input['excerpt']),
         'content' => $content,
         'author' => [
-            'name' => trim((string)($authorIn['name'] ?? '')) ?: 'Editorial Desk',
-            'role' => trim((string)($authorIn['role'] ?? '')) ?: 'Contributing Historian',
-            'bio' => trim((string)($authorIn['bio'] ?? '')) ?: 'Contributor to The History of Parliament editorial and public-history research hub.',
+            'name' => trim((string)($authorIn['name'] ?? '')) ?: 'Fellowship Contributor',
+            'role' => trim((string)($authorIn['role'] ?? '')) ?: 'Editorial Desk',
+            'bio' => trim((string)($authorIn['bio'] ?? '')) ?: 'Anonymous archival contributor to Century Fellowship Society.',
         ],
         'publishedAt' => !empty($input['publishedAt']) ? (string)$input['publishedAt'] : date('Y-m-d'),
         'readingTimeMinutes' => hop_estimate_reading_time($content),
-        'coverImage' => trim((string)($input['coverImage'] ?? '')) ?: '/images/hero-parliament-hall.jpg',
+        'coverImage' => trim((string)($input['coverImage'] ?? '')) ?: '/images/hero-assembly-hall.jpg',
         'featured' => $featured,
         'status' => ($input['status'] ?? 'published') === 'draft' ? 'draft' : 'published',
-        'century' => (string)$input['century'],
-        'subject' => trim((string)$input['subject']),
-        'state' => trim((string)$input['state']) ?: 'United Kingdom',
         'theme' => trim((string)$input['theme']),
-        'period' => (string)$input['period'],
-        'primeMinister' => trim((string)($input['primeMinister'] ?? '')) ?: 'Not Applicable',
-        'monarch' => trim((string)($input['monarch'] ?? '')) ?: 'Not Applicable',
-        'collection' => trim((string)$input['collection']),
+        'period' => trim((string)$input['period']),
+        'people' => trim((string)$input['people']),
+        'places' => trim((string)$input['places']),
+        'things' => trim((string)$input['things']),
         'isSampleSeed' => false,
     ];
 

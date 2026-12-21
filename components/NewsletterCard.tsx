@@ -36,7 +36,7 @@ export function NewsletterCard({ compact = false }: NewsletterCardProps) {
         return;
       }
       setStatus("success");
-      setFeedback(data.message || "Subscribed to dispatches.");
+      setFeedback(data.message || "Subscribed to Century Fellowship Society dispatches.");
       setEmail("");
     } catch {
       setStatus("error");
@@ -46,18 +46,18 @@ export function NewsletterCard({ compact = false }: NewsletterCardProps) {
 
   return (
     <div
-      className={`bg-[#ffffff] border border-[rgba(28,32,38,0.14)] ${
+      className={`bg-[#ffffff] border border-[rgba(0,0,0,0.14)] ${
         compact ? "p-5" : "p-6"
       }`}
     >
-      <p className="text-[0.7rem] uppercase tracking-[0.14em] font-bold text-[#8a2940] mb-1.5">
-        Editorial Dispatch
+      <p className="text-[0.7rem] uppercase tracking-[0.14em] font-bold text-[#3b2416] mb-1.5">
+        Dispatches
       </p>
-      <h3 className="font-display text-xl font-bold text-[#1c2026] leading-snug mb-2">
+      <h3 className="font-display text-xl font-bold text-[#000000] leading-snug mb-2">
         Subscribe to receive new articles
       </h3>
-      <p className="text-sm text-[#4a515a] mb-4 leading-relaxed">
-        Get new parliamentary, constitutional, and regional history essays delivered straight to your inbox.
+      <p className="text-sm text-[#404040] mb-4 leading-relaxed">
+        Receive new essays from Century Fellowship Society as soon as they are published.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
@@ -68,12 +68,12 @@ export function NewsletterCard({ compact = false }: NewsletterCardProps) {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="your@email.com"
           aria-label="Email address"
-          className="flex-1 h-10 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-sm text-[#1c2026] focus:outline-none focus:border-[#8a2940]"
+          className="flex-1 h-10 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-sm text-[#000000] focus:outline-none focus:border-[#3b2416]"
         />
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="h-10 px-5 bg-[#8a2940] hover:bg-[#701f32] text-white text-sm font-semibold rounded-[4px] transition-colors cursor-pointer disabled:opacity-60"
+          className="h-10 px-5 bg-[#3b2416] hover:bg-[#2a190f] text-white text-sm font-semibold rounded-[4px] transition-colors cursor-pointer disabled:opacity-60"
         >
           {status === "submitting" ? "Saving..." : "Subscribe"}
         </button>

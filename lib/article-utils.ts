@@ -2,7 +2,6 @@ import { SEED_ARTICLES } from "./seed-data";
 import {
   Article,
   ArticleFilterQuery,
-  CENTURIES,
   FacetCount,
   PERIODS,
   Subscriber,
@@ -44,18 +43,6 @@ export function filterArticlesList(
 
   const normalize = (value?: string) => (value ? value.trim().toLowerCase() : "");
 
-  if (filters.century && normalize(filters.century) !== "all") {
-    const target = normalize(filters.century);
-    items = items.filter((a) => normalize(a.century) === target);
-  }
-  if (filters.subject && normalize(filters.subject) !== "all") {
-    const target = normalize(filters.subject);
-    items = items.filter((a) => normalize(a.subject) === target);
-  }
-  if (filters.state && normalize(filters.state) !== "all") {
-    const target = normalize(filters.state);
-    items = items.filter((a) => normalize(a.state) === target);
-  }
   if (filters.theme && normalize(filters.theme) !== "all") {
     const target = normalize(filters.theme);
     items = items.filter((a) => normalize(a.theme) === target);
@@ -64,17 +51,17 @@ export function filterArticlesList(
     const target = normalize(filters.period);
     items = items.filter((a) => normalize(a.period) === target);
   }
-  if (filters.primeMinister && normalize(filters.primeMinister) !== "all") {
-    const target = normalize(filters.primeMinister);
-    items = items.filter((a) => normalize(a.primeMinister) === target);
+  if (filters.people && normalize(filters.people) !== "all") {
+    const target = normalize(filters.people);
+    items = items.filter((a) => normalize(a.people) === target);
   }
-  if (filters.monarch && normalize(filters.monarch) !== "all") {
-    const target = normalize(filters.monarch);
-    items = items.filter((a) => normalize(a.monarch) === target);
+  if (filters.places && normalize(filters.places) !== "all") {
+    const target = normalize(filters.places);
+    items = items.filter((a) => normalize(a.places) === target);
   }
-  if (filters.collection && normalize(filters.collection) !== "all") {
-    const target = normalize(filters.collection);
-    items = items.filter((a) => normalize(a.collection) === target);
+  if (filters.things && normalize(filters.things) !== "all") {
+    const target = normalize(filters.things);
+    items = items.filter((a) => normalize(a.things) === target);
   }
 
   if (filters.q && filters.q.trim()) {
@@ -85,15 +72,11 @@ export function filterArticlesList(
         a.subtitle,
         a.excerpt,
         a.content,
-        a.author.name,
-        a.subject,
-        a.state,
         a.theme,
         a.period,
-        a.primeMinister,
-        a.monarch,
-        a.collection,
-        a.century,
+        a.people,
+        a.places,
+        a.things,
       ]
         .join(" ")
         .toLowerCase()
@@ -134,20 +117,14 @@ export function computeTaxonomySummary(articles: Article[]): TaxonomySummary {
   return {
     totalPublished: published.length,
     totalDrafts: drafts.length,
-    centuries: buildFacetCounts(
-      published.map((a) => a.century),
-      CENTURIES
-    ),
-    subjects: buildFacetCounts(published.map((a) => a.subject)),
-    states: buildFacetCounts(published.map((a) => a.state)),
     themes: buildFacetCounts(published.map((a) => a.theme)),
     periods: buildFacetCounts(
       published.map((a) => a.period),
       PERIODS
     ),
-    primeMinisters: buildFacetCounts(published.map((a) => a.primeMinister)),
-    monarchs: buildFacetCounts(published.map((a) => a.monarch)),
-    collections: buildFacetCounts(published.map((a) => a.collection)),
+    people: buildFacetCounts(published.map((a) => a.people)),
+    places: buildFacetCounts(published.map((a) => a.places)),
+    things: buildFacetCounts(published.map((a) => a.things)),
   };
 }
 

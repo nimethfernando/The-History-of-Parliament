@@ -10,29 +10,37 @@ import {
 
 describe("Static Export & Client Article Utilities", () => {
   it("routes prebuilt seed articles to static paths and new slugs to /articles/view/", () => {
-    const seedHref = getArticleHref("commons-charters-unwritten-constitution-1789");
-    assert.equal(seedHref, "/articles/commons-charters-unwritten-constitution-1789/");
+    const seedHref = getArticleHref("chambers-charters-unwritten-custom-1789");
+    assert.equal(seedHref, "/articles/chambers-charters-unwritten-custom-1789/");
 
     const dynamicHref = getArticleHref("newly-published-cms-post");
     assert.equal(dynamicHref, "/articles/view/?slug=newly-published-cms-post");
   });
 
-  it("filters articles descending by state, century, period, and search query", () => {
-    const va = filterArticlesList(SEED_ARTICLES, { state: "Virginia" });
-    assert.equal(va.length, 2);
-    assert.ok(va[0].publishedAt >= va[1].publishedAt);
+  it("filters articles descending by Theme, Period, People, Places, Things, and search query", () => {
+    const britain = filterArticlesList(SEED_ARTICLES, { places: "Britain" });
+    assert.equal(britain.length, 2);
+    assert.ok(britain[0].publishedAt >= britain[1].publishedAt);
 
-    const search = filterArticlesList(SEED_ARTICLES, { q: "Cromwell" });
+    const period1700s = filterArticlesList(SEED_ARTICLES, { period: "1700s" });
+    assert.equal(period1700s.length, 4);
+
+    const people = filterArticlesList(SEED_ARTICLES, { people: "Mountain Farmers" });
+    assert.equal(people.length, 1);
+    assert.equal(people[0].things, "Vintage Farm Trucks");
+
+    const search = filterArticlesList(SEED_ARTICLES, { q: "New England harbors" });
     assert.equal(search.length, 1);
-    assert.equal(search[0].state, "Massachusetts");
+    assert.equal(search[0].places, "New England");
   });
 
   it("computes taxonomy counts and adjacent articles accurately", () => {
     const summary = computeTaxonomySummary(SEED_ARTICLES);
     assert.equal(summary.totalPublished, 8);
-    assert.ok(summary.states.some((s) => s.label === "West Virginia" && s.count === 1));
+    assert.ok(summary.places.some((p) => p.label === "West Virginia" && p.count === 1));
+    assert.ok(summary.things.some((t) => t.label === "Vintage Farm Trucks" && t.count === 1));
 
-    const adj = getAdjacentFromList(SEED_ARTICLES, "oliver-cromwells-american-afterlife");
+    const adj = getAdjacentFromList(SEED_ARTICLES, "republican-ideals-colonial-town-meetings");
     assert.ok(adj.next);
     assert.ok(adj.previous);
   });

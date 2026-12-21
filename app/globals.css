@@ -6,16 +6,15 @@
   --font-sans: "Plus Jakarta Sans";
   --bg-ivory: #f5f5eb;
   --bg-paper: #ffffff;
-  --bg-parchment: #faf8f2;
-  --ink-primary: #1c2026;
-  --ink-secondary: #4a515a;
+  --ink-primary: #000000;
+  --ink-secondary: #404040;
   --ink-muted: #6c727a;
-  --royal-blue: #3c4489;
+  --header-brown: #3b2416;
+  --header-brown-hover: #2a190f;
   --glass-blue: #b5edf5;
   --forest-green: #26523c;
   --maroon: #8a2940;
-  --charcoal-dropdown: #303030;
-  --border-hairline: rgba(28, 32, 38, 0.14);
+  --border-hairline: rgba(0, 0, 0, 0.12);
 }
 
 html {
@@ -42,17 +41,18 @@ body {
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
 
-/* Signature repeating portcullis-chevron trim beneath the Royal Blue Explore banner */
-.hop-blue-arrows {
-  height: 22px;
+/* Repeating dark-brown heraldic arrow trim directly beneath the Century Fellowship Society banner */
+.cfs-brown-arrows {
+  height: 38px;
   width: 100%;
-  background-color: var(--bg-ivory);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='22' viewBox='0 0 32 22'%3E%3Cpath d='M0 0h32v4L16 18 0 4V0z' fill='%233c4489'/%3E%3C/svg%3E");
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='38' viewBox='0 0 32 38'%3E%3Cpath d='M9 0h14v10l5 3-12 19L4 13l5-3V0z' fill='%233b2416'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
-  background-position: top left;
+  background-position: 0% 0%;
+  background-size: 32px 38px;
 }
 
-/* Long-form reading typography inspired by The History Blog + History of Parliament */
+/* Clean, distraction-free long-form reading typography */
 .article-prose {
   font-family: var(--font-serif-body), Georgia, serif;
   font-size: 1.125rem;
@@ -72,7 +72,7 @@ body {
   padding-right: 0.55rem;
   padding-top: 0.25rem;
   font-weight: 700;
-  color: var(--royal-blue);
+  color: var(--header-brown);
 }
 
 .article-prose h2 {
@@ -80,20 +80,20 @@ body {
   font-size: 1.85rem;
   line-height: 1.2;
   font-weight: 700;
-  color: var(--ink-primary);
+  color: #000000;
   margin-top: 2.4rem;
   margin-bottom: 0.9rem;
 }
 
 .article-prose blockquote {
-  border-left: 3px solid var(--maroon);
+  border-left: 3px solid var(--header-brown);
   padding: 0.4rem 0 0.4rem 1.35rem;
   margin: 1.85rem 0;
   font-style: italic;
   font-size: 1.22rem;
   line-height: 1.6;
   color: #2f3640;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(245, 245, 235, 0.55);
 }
 
 .article-prose ul {
@@ -106,8 +106,8 @@ body {
   padding-left: 0.3rem;
 }
 
-.hop-vertical-dotted {
-  background-image: linear-gradient(to bottom, rgba(28, 32, 38, 0.3) 45%, transparent 45%);
+.cfs-vertical-dotted {
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 45%, transparent 45%);
   background-size: 1px 8px;
   background-repeat: repeat-y;
 }

@@ -46,7 +46,7 @@ if ($method === 'POST') {
     hop_json_response([
         'subscriber' => $newSub,
         'alreadySubscribed' => false,
-        'message' => 'Subscribed to The History of Parliament editorial dispatch.',
+        'message' => 'Subscribed to Century Fellowship Society dispatches.',
     ], 201);
 }
 

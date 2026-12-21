@@ -1,125 +1,171 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
+import { Search } from "lucide-react";
 import { PortcullisEmblem } from "./PortcullisEmblem";
 
 export function SiteFooter() {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  function handleSearch(e: FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    router.push(q ? `/?q=${encodeURIComponent(q)}#archive-results` : "/#archive-results");
+  }
+
   return (
-    <footer className="bg-[#ffffff] border-t border-[rgba(28,32,38,0.14)] mt-16">
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-          <div className="md:col-span-2">
-            <h3 className="text-xs uppercase tracking-[0.14em] font-bold text-[#1c2026] mb-4">
-              Explore
-            </h3>
-            <ul className="space-y-2 text-sm text-[#4a515a]">
-              <li>
-                <Link href="/explore?facet=theme#facet-directory" className="hover:text-[#26523c]">
-                  Theme
-                </Link>
-              </li>
-              <li>
-                <Link href="/explore?facet=period#facet-directory" className="hover:text-[#26523c]">
-                  Period
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/explore?facet=primeMinister#facet-directory"
-                  className="hover:text-[#26523c]"
-                >
-                  Prime Minister
-                </Link>
-              </li>
-              <li>
-                <Link href="/explore?facet=monarch#facet-directory" className="hover:text-[#26523c]">
-                  Monarch
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/explore?facet=collection#facet-directory"
-                  className="hover:text-[#26523c]"
-                >
-                  Collection
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-3">
-            <h3 className="text-xs uppercase tracking-[0.14em] font-bold text-[#1c2026] mb-4">
-              Timeline &amp; States
-            </h3>
-            <ul className="space-y-2 text-sm text-[#4a515a]">
-              <li>
-                <Link href="/?century=Pre-1700#feed" className="hover:text-[#26523c]">
-                  Pre-1700 &amp; Early Modern
-                </Link>
-              </li>
-              <li>
-                <Link href="/?century=1700s#feed" className="hover:text-[#26523c]">
-                  1700s — Georgian &amp; Colonial
-                </Link>
-              </li>
-              <li>
-                <Link href="/?century=1800s#feed" className="hover:text-[#26523c]">
-                  1800s — Reform &amp; Republic
-                </Link>
-              </li>
-              <li>
-                <Link href="/?century=1900s#feed" className="hover:text-[#26523c]">
-                  1900s — Modern(ish) Era
-                </Link>
-              </li>
-              <li>
-                <Link href="/?state=Virginia#feed" className="hover:text-[#26523c]">
-                  By State Archive
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-3">
-            <h3 className="text-xs uppercase tracking-[0.14em] font-bold text-[#1c2026] mb-4">
-              Editorial Desk
-            </h3>
-            <ul className="space-y-2 text-sm text-[#4a515a]">
-              <li>
-                <Link href="/#feed" className="hover:text-[#26523c]">
-                  Latest Dispatches
-                </Link>
-              </li>
-              <li>
-                <Link href="/explore#understanding" className="hover:text-[#26523c]">
-                  Understanding Parliament
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="hover:text-[#3c4489] font-semibold">
-                  Publish &amp; Batch CMS
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-4 flex flex-col items-start md:items-end justify-between">
-            <div className="flex items-center gap-3 text-[#1c2026]">
-              <PortcullisEmblem className="w-9 h-9 text-[#3c4489]" />
-              <div>
-                <p className="font-display text-xl font-bold leading-tight">
-                  The History of Parliament
-                </p>
-                <p className="text-xs text-[#6c727a]">
-                  Political, social, cultural &amp; local history
-                </p>
-              </div>
+    <footer className="bg-[#f5f5eb] mt-10 pb-12">
+      <div className="max-w-[1152px] mx-auto px-4 sm:px-8 pt-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Left 66% — 3 Clean Anonymous Columns */}
+          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-6">
+            <div>
+              <h3 className="text-[18px] font-extrabold text-[#000000] mb-3">
+                Explore
+              </h3>
+              <ul className="space-y-2.5 text-[14.35px] font-semibold text-[#000000]">
+                <li>
+                  <Link href="/?facet=theme#archive-results" className="hover:text-[#26523c]">
+                    Theme
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/?facet=period#archive-results" className="hover:text-[#26523c]">
+                    Period
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/?facet=people#archive-results" className="hover:text-[#26523c]">
+                    People
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/?facet=places#archive-results" className="hover:text-[#26523c]">
+                    Places
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/?facet=things#archive-results" className="hover:text-[#26523c]">
+                    Things
+                  </Link>
+                </li>
+              </ul>
             </div>
-            <p className="text-xs text-[#6c727a] mt-6 md:text-right">
-              Built with Next.js &amp; Node.js. Starter articles are editable or replaceable in{" "}
-              <Link href="/admin" className="underline hover:text-[#3c4489]">
-                Admin CMS
-              </Link>
-              .
-            </p>
+
+            <div>
+              <h3 className="text-[18px] font-extrabold text-[#000000] mb-3">
+                Periods
+              </h3>
+              <ul className="space-y-2.5 text-[14.35px] font-semibold text-[#000000]">
+                <li>
+                  <Link
+                    href="/?facet=period&term=Pre-1700#archive-results"
+                    className="hover:text-[#26523c]"
+                  >
+                    Pre-1700
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/?facet=period&term=1700s#archive-results"
+                    className="hover:text-[#26523c]"
+                  >
+                    1700s
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/?facet=period&term=1800s#archive-results"
+                    className="hover:text-[#26523c]"
+                  >
+                    1800s
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/?facet=period&term=1900s#archive-results"
+                    className="hover:text-[#26523c]"
+                  >
+                    1900s
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/?facet=period&term=2000s#archive-results"
+                    className="hover:text-[#26523c]"
+                  >
+                    2000s
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-[18px] font-extrabold text-[#000000] mb-3">
+                Archive
+              </h3>
+              <ul className="space-y-2.5 text-[14.35px] font-semibold text-[#000000]">
+                <li>
+                  <Link href="/#latest-posts" className="hover:text-[#26523c]">
+                    Latest Posts
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#archive-browse" className="hover:text-[#26523c]">
+                    Browse Archive
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/explore/" className="hover:text-[#26523c]">
+                    Explore Directory
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/admin/" className="hover:text-[#3b2416]">
+                    Editorial Studio
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Right 34% — Centered Society Mark & Pill Search */}
+          <div className="md:col-span-4 flex flex-col items-start md:items-center">
+            <Link href="/" className="flex items-center gap-3 text-[#000000] mb-5">
+              <PortcullisEmblem className="w-11 h-11 text-[#3b2416]" />
+              <div className="leading-tight">
+                <span className="font-display text-2xl font-bold block">
+                  Century Fellowship
+                </span>
+                <span className="font-display text-lg font-semibold block -mt-1">
+                  Society
+                </span>
+              </div>
+            </Link>
+
+            <form
+              onSubmit={handleSearch}
+              className="flex items-center w-full max-w-[260px] h-[52px] bg-[#ffffff] border border-[#949494] rounded-full p-1"
+            >
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search..."
+                aria-label="Footer search"
+                className="flex-1 min-w-0 h-full px-3.5 bg-transparent rounded-full text-sm text-[#000000] focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Submit footer search"
+                className="ml-1.5 w-[56px] h-[42px] rounded-full bg-[#f5f5eb] hover:bg-[#3b2416] text-[#000000] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            </form>
           </div>
         </div>
       </div>

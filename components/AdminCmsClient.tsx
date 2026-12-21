@@ -14,18 +14,15 @@ import {
   Users,
 } from "lucide-react";
 import {
-  APPALACHIAN_AND_REGIONAL_STATES,
   Article,
   ArticleStatus,
-  CENTURIES,
-  COLLECTIONS,
-  CenturyOption,
   GALLERY_IMAGES,
+  PEOPLE_PRESETS,
   PERIODS,
-  PeriodOption,
-  SUBJECTS,
+  PLACES_PRESETS,
   Subscriber,
   THEMES,
+  THINGS_PRESETS,
 } from "@/lib/types";
 import { formatEditorialDate } from "@/lib/date-format";
 import {
@@ -55,14 +52,11 @@ interface EditorFormState {
   featured: boolean;
   featuredRank: number;
   status: ArticleStatus;
-  century: CenturyOption;
-  subject: string;
-  state: string;
   theme: string;
-  period: PeriodOption;
-  primeMinister: string;
-  monarch: string;
-  collection: string;
+  period: string;
+  people: string;
+  places: string;
+  things: string;
 }
 
 function createEmptyForm(): EditorFormState {
@@ -72,53 +66,47 @@ function createEmptyForm(): EditorFormState {
     subtitle: "",
     excerpt: "",
     content:
-      "Begin your historical dispatch here.\n\n## Archival Context\n\nAdd primary-source context, quotations, and narrative analysis.\n\n> \"Insert a notable historical quotation or contemporary testimony here.\"\n\n- Key takeaway or archival citation",
-    authorName: "Editorial Desk",
-    authorRole: "Contributing Historian",
-    authorBio: "Contributor to The History of Parliament editorial and public-history archive.",
+      "Begin your entry here.\n\n## Historical Context\n\nAdd narrative analysis and source references.\n\n> \"Insert a notable historical quotation here.\"\n\n- Key archival note",
+    authorName: "Fellowship Contributor",
+    authorRole: "Editorial Desk",
+    authorBio: "Anonymous archival contributor to Century Fellowship Society.",
     publishedAt: new Date().toISOString().slice(0, 10),
     coverImage: GALLERY_IMAGES[0].path,
     coverCaption: "",
     featured: false,
     featuredRank: 2,
     status: "published",
-    century: "1700s",
-    subject: "Political History",
-    state: "Virginia",
-    theme: "Elections & Franchise",
-    period: "Georgian",
-    primeMinister: "Not Applicable",
-    monarch: "George III",
-    collection: "Understanding Parliament",
+    theme: THEMES[0],
+    period: PERIODS[1],
+    people: PEOPLE_PRESETS[0],
+    places: PLACES_PRESETS[0],
+    things: THINGS_PRESETS[0],
   };
 }
 
 const SAMPLE_BATCH_TEMPLATE = JSON.stringify(
   [
     {
-      title: "Petitioning the Assembly in 1774 Williamsburg",
-      subtitle: "How county freeholders drafted instructions for their burgesses.",
+      title: "Petitioning County Courts in the 1770s",
+      subtitle: "How local freeholders drafted public instructions.",
       excerpt:
-        "A close look at surviving petition rolls from Virginia county courts in the spring of 1774.",
+        "A close look at surviving petition rolls from county courts in the late eighteenth century.",
       content:
-        "Across tidewater and piedmont counties, freeholders gathered on court days to approve written instructions.\n\n## County Resolutions\n\nClerks preserved each signature column beside the parish vestry rolls.",
+        "Across rural counties, citizens gathered on court days to approve written instructions.\n\n## County Resolutions\n\nClerks preserved each signature column beside local records.",
       author: {
-        name: "Dr. Julian Hawthorne",
-        role: "Early American Fellow",
-        bio: "Historian of colonial legislatures and provincial print culture.",
+        name: "Fellowship Contributor",
+        role: "Editorial Desk",
+        bio: "Anonymous archival contributor to Century Fellowship Society.",
       },
       publishedAt: "2026-12-15",
       coverImage: "/images/facet-period.jpg",
       featured: false,
       status: "published",
-      century: "1700s",
-      subject: "Constitutional",
-      state: "Virginia",
-      theme: "Elections & Franchise",
-      period: "Georgian",
-      primeMinister: "Lord North",
-      monarch: "George III",
-      collection: "Transatlantic Assemblies",
+      theme: "Civic & Political Life",
+      period: "1700s",
+      people: "County Freeholders",
+      places: "Virginia",
+      things: "Charters & Journals",
     },
   ],
   null,
@@ -170,7 +158,10 @@ export function AdminCmsClient({
     }
   }
 
-  async function callPhpApi<T>(url: string, body: unknown): Promise<{ ok: boolean; data: T | null; error?: string }> {
+  async function callPhpApi<T>(
+    url: string,
+    body: unknown
+  ): Promise<{ ok: boolean; data: T | null; error?: string }> {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -181,7 +172,7 @@ export function AdminCmsClient({
       return {
         ok: false,
         data: null,
-        error: "PHP backend not active here (works live on Hostinger PHP 8.3 hosting).",
+        error: "PHP backend not active locally (runs live on Hostinger PHP 8.3 hosting).",
       };
     }
     const data = await res.json();
@@ -221,14 +212,11 @@ export function AdminCmsClient({
       featured: article.featured,
       featuredRank: article.featuredRank ?? 2,
       status: article.status,
-      century: article.century,
-      subject: article.subject,
-      state: article.state,
       theme: article.theme,
       period: article.period,
-      primeMinister: article.primeMinister,
-      monarch: article.monarch,
-      collection: article.collection,
+      people: article.people,
+      places: article.places,
+      things: article.things,
     });
     setPreviewMode(false);
     setActiveTab("compose");
@@ -255,14 +243,11 @@ export function AdminCmsClient({
       featured: form.featured,
       featuredRank: form.featured ? Number(form.featuredRank) : undefined,
       status: form.status,
-      century: form.century,
-      subject: form.subject,
-      state: form.state,
       theme: form.theme,
       period: form.period,
-      primeMinister: form.primeMinister,
-      monarch: form.monarch,
-      collection: form.collection,
+      people: form.people,
+      places: form.places,
+      things: form.things,
     };
 
     try {
@@ -398,7 +383,7 @@ export function AdminCmsClient({
         );
         setActiveTab("articles");
       } else if (action === "reset-seed") {
-        showNotice("success", `Restored ${result.data.count ?? 0} starter sample articles.`);
+        showNotice("success", `Restored ${result.data.count ?? 0} placeholder articles.`);
       } else {
         showNotice("success", "Archive cleared to empty state.");
       }
@@ -417,28 +402,29 @@ export function AdminCmsClient({
       const q = searchFilter.toLowerCase();
       return (
         a.title.toLowerCase().includes(q) ||
-        a.state.toLowerCase().includes(q) ||
-        a.century.toLowerCase().includes(q) ||
-        a.theme.toLowerCase().includes(q)
+        a.theme.toLowerCase().includes(q) ||
+        a.period.toLowerCase().includes(q) ||
+        a.people.toLowerCase().includes(q) ||
+        a.places.toLowerCase().includes(q) ||
+        a.things.toLowerCase().includes(q)
       );
     }
     return true;
   });
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[rgba(28,32,38,0.16)] mb-8">
+    <div className="max-w-[1152px] mx-auto px-4 sm:px-8 py-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[rgba(0,0,0,0.16)] mb-8">
         <div>
-          <p className="text-xs uppercase tracking-[0.14em] font-bold text-[#3c4489] mb-1">
-            Node.js Editorial CMS
+          <p className="text-xs uppercase tracking-[0.14em] font-bold text-[#3b2416] mb-1">
+            Century Fellowship Society
           </p>
-          <h1 className="font-display text-4xl font-bold text-[#1c2026]">
+          <h1 className="font-display text-4xl font-bold text-[#000000]">
             Editorial Studio &amp; Archive Manager
           </h1>
-          <p className="text-sm text-[#4a515a] mt-1">
-            Publish posts, toggle Featured stories, assign Century / Subject / State &amp;
-            Explore tags, or import an article batch.
+          <p className="text-sm text-[#404040] mt-1">
+            Publish posts, update placeholder images, and assign Theme, Period, People,
+            Places, and Things tags.
           </p>
         </div>
 
@@ -446,48 +432,48 @@ export function AdminCmsClient({
           <button
             type="button"
             onClick={openNewComposer}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#3c4489] hover:bg-[#2c336b] text-white text-sm font-semibold cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#3b2416] hover:bg-[#2a190f] text-white text-sm font-semibold cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>New Article</span>
           </button>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-[rgba(28,32,38,0.22)] bg-[#ffffff] hover:border-[#3c4489] text-sm font-semibold"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-[rgba(0,0,0,0.22)] bg-[#ffffff] hover:border-[#3b2416] text-sm font-semibold"
           >
             <Eye className="w-4 h-4" />
-            <span>View Live Site</span>
+            <span>View Homepage</span>
           </Link>
         </div>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-7">
-        <div className="bg-[#ffffff] border border-[rgba(28,32,38,0.14)] p-4">
+        <div className="bg-[#ffffff] border border-[rgba(0,0,0,0.14)] p-4">
           <p className="text-xs uppercase tracking-wider font-bold text-[#6c727a]">
             Published
           </p>
-          <p className="font-display text-3xl font-bold text-[#1c2026] mt-1">
+          <p className="font-display text-3xl font-bold text-[#000000] mt-1">
             {publishedCount}
           </p>
         </div>
-        <div className="bg-[#ffffff] border border-[rgba(28,32,38,0.14)] p-4">
+        <div className="bg-[#ffffff] border border-[rgba(0,0,0,0.14)] p-4">
           <p className="text-xs uppercase tracking-wider font-bold text-[#6c727a]">
             Drafts
           </p>
-          <p className="font-display text-3xl font-bold text-[#1c2026] mt-1">
+          <p className="font-display text-3xl font-bold text-[#000000] mt-1">
             {draftCount}
           </p>
         </div>
-        <div className="bg-[#ffffff] border border-[rgba(28,32,38,0.14)] p-4">
+        <div className="bg-[#ffffff] border border-[rgba(0,0,0,0.14)] p-4">
           <p className="text-xs uppercase tracking-wider font-bold text-[#6c727a]">
-            Featured in Hero
+            Featured
           </p>
-          <p className="font-display text-3xl font-bold text-[#8a2940] mt-1">
+          <p className="font-display text-3xl font-bold text-[#3b2416] mt-1">
             {featuredCount}
           </p>
         </div>
-        <div className="bg-[#ffffff] border border-[rgba(28,32,38,0.14)] p-4">
+        <div className="bg-[#ffffff] border border-[rgba(0,0,0,0.14)] p-4">
           <p className="text-xs uppercase tracking-wider font-bold text-[#6c727a]">
             Subscribers
           </p>
@@ -497,7 +483,6 @@ export function AdminCmsClient({
         </div>
       </div>
 
-      {/* Feedback Banner */}
       {toast && (
         <div
           className={`mb-6 px-4 py-3 border text-sm font-medium flex items-center justify-between ${
@@ -520,15 +505,14 @@ export function AdminCmsClient({
         </div>
       )}
 
-      {/* Navigation Tabs */}
-      <div className="flex flex-wrap border-b border-[rgba(28,32,38,0.16)] mb-6 gap-1">
+      <div className="flex flex-wrap border-b border-[rgba(0,0,0,0.16)] mb-6 gap-1">
         {[
           { id: "articles", label: `All Articles (${articles.length})` },
           {
             id: "compose",
             label: form.editingSlug ? "Edit Article" : "Compose Article",
           },
-          { id: "batch", label: "Batch Import & Seed Controls" },
+          { id: "batch", label: "Batch Import & Placeholders" },
           { id: "subscribers", label: `Subscribers (${subscribers.length})` },
         ].map((tab) => (
           <button
@@ -537,8 +521,8 @@ export function AdminCmsClient({
             onClick={() => setActiveTab(tab.id as typeof activeTab)}
             className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === tab.id
-                ? "border-[#3c4489] text-[#3c4489] bg-[#ffffff]"
-                : "border-transparent text-[#4a515a] hover:text-[#1c2026]"
+                ? "border-[#3b2416] text-[#3b2416] bg-[#ffffff]"
+                : "border-transparent text-[#404040] hover:text-[#000000]"
             }`}
           >
             {tab.label}
@@ -548,8 +532,8 @@ export function AdminCmsClient({
 
       {/* TAB 1: ARTICLES TABLE */}
       {activeTab === "articles" && (
-        <div className="bg-[#ffffff] border border-[rgba(28,32,38,0.14)]">
-          <div className="p-4 border-b border-[rgba(28,32,38,0.12)] flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[#ffffff] border border-[rgba(0,0,0,0.14)]">
+          <div className="p-4 border-b border-[rgba(0,0,0,0.12)] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               {(["all", "published", "draft"] as const).map((status) => (
                 <button
@@ -558,8 +542,8 @@ export function AdminCmsClient({
                   onClick={() => setStatusFilter(status)}
                   className={`px-3 py-1.5 text-xs uppercase tracking-wider font-bold border cursor-pointer ${
                     statusFilter === status
-                      ? "bg-[#3c4489] text-white border-[#3c4489]"
-                      : "bg-[#f5f5eb] text-[#4a515a] border-[rgba(28,32,38,0.14)]"
+                      ? "bg-[#3b2416] text-white border-[#3b2416]"
+                      : "bg-[#f5f5eb] text-[#404040] border-[rgba(0,0,0,0.14)]"
                   }`}
                 >
                   {status}
@@ -571,28 +555,28 @@ export function AdminCmsClient({
               type="search"
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="Filter table by title, state, century..."
-              className="w-full sm:w-72 h-9 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.18)] text-sm"
+              placeholder="Filter by title, theme, period, people, places, things..."
+              className="w-full sm:w-80 h-9 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.18)] text-sm"
             />
           </div>
 
           {visibleArticles.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[#4a515a]">
+            <div className="p-10 text-center text-sm text-[#404040]">
               <p className="mb-4">No articles in this view.</p>
               <div className="flex justify-center gap-3">
                 <button
                   type="button"
                   onClick={openNewComposer}
-                  className="px-4 py-2 bg-[#3c4489] text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 bg-[#3b2416] text-white font-semibold cursor-pointer"
                 >
                   Compose New Article
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBatchAction("reset-seed")}
-                  className="px-4 py-2 border border-[rgba(28,32,38,0.2)] font-semibold cursor-pointer"
+                  className="px-4 py-2 border border-[rgba(0,0,0,0.2)] font-semibold cursor-pointer"
                 >
-                  Load Starter Samples
+                  Load Placeholder Articles
                 </button>
               </div>
             </div>
@@ -600,10 +584,10 @@ export function AdminCmsClient({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#faf8f2] border-b border-[rgba(28,32,38,0.14)] text-xs uppercase tracking-wider text-[#6c727a]">
+                  <tr className="bg-[#f5f5eb] border-b border-[rgba(0,0,0,0.14)] text-xs uppercase tracking-wider text-[#6c727a]">
                     <th className="py-3 px-4">Article</th>
-                    <th className="py-3 px-4">Era &amp; State</th>
-                    <th className="py-3 px-4">Explore Facets</th>
+                    <th className="py-3 px-4">Theme &amp; Period</th>
+                    <th className="py-3 px-4">People / Places / Things</th>
                     <th className="py-3 px-4">Featured</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
@@ -613,33 +597,34 @@ export function AdminCmsClient({
                   {visibleArticles.map((art) => (
                     <tr
                       key={art.id}
-                      className="border-b border-[rgba(28,32,38,0.1)] hover:bg-[#faf8f2]"
+                      className="border-b border-[rgba(0,0,0,0.1)] hover:bg-[#f5f5eb]/40"
                     >
                       <td className="py-3.5 px-4 max-w-sm">
                         <Link
                           href={getArticleHref(art.slug)}
-                          className="font-display text-lg font-bold text-[#1c2026] hover:text-[#3c4489] leading-snug block"
+                          className="font-display text-lg font-bold text-[#000000] hover:text-[#3b2416] leading-snug block"
                         >
                           {art.title}
                         </Link>
                         <span className="text-xs text-[#6c727a]">
-                          {art.author.name} &bull; {formatEditorialDate(art.publishedAt)}
+                          {formatEditorialDate(art.publishedAt)}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-xs">
-                        <span className="font-semibold text-[#3c4489] block">
-                          {art.century} &bull; {art.period}
+                        <span className="font-semibold text-[#3b2416] block">
+                          {art.period}
                         </span>
-                        <span className="text-[#4a515a]">
-                          {art.state} &bull; {art.subject}
-                        </span>
+                        <span className="text-[#404040]">{art.theme}</span>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-[#4a515a]">
+                      <td className="py-3.5 px-4 text-xs text-[#404040]">
                         <div>
-                          <strong>Theme:</strong> {art.theme}
+                          <strong>People:</strong> {art.people}
                         </div>
                         <div>
-                          <strong>Collection:</strong> {art.collection}
+                          <strong>Places:</strong> {art.places}
+                        </div>
+                        <div>
+                          <strong>Things:</strong> {art.things}
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
@@ -649,8 +634,8 @@ export function AdminCmsClient({
                           onClick={() => toggleFeatured(art)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
                             art.featured
-                              ? "bg-[#8a2940] text-white border-[#8a2940]"
-                              : "bg-[#f5f5eb] text-[#4a515a] border-[rgba(28,32,38,0.18)]"
+                              ? "bg-[#3b2416] text-white border-[#3b2416]"
+                              : "bg-[#f5f5eb] text-[#404040] border-[rgba(0,0,0,0.18)]"
                           }`}
                         >
                           <Star className="w-3.5 h-3.5" />
@@ -665,7 +650,7 @@ export function AdminCmsClient({
                           className={`px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
                             art.status === "published"
                               ? "bg-[#eef6f1] text-[#26523c] border-[#26523c]/40"
-                              : "bg-[#f5f5eb] text-[#6c727a] border-[rgba(28,32,38,0.2)]"
+                              : "bg-[#f5f5eb] text-[#6c727a] border-[rgba(0,0,0,0.2)]"
                           }`}
                         >
                           {art.status === "published" ? "Published" : "Draft"}
@@ -676,14 +661,14 @@ export function AdminCmsClient({
                           <button
                             type="button"
                             onClick={() => openEditComposer(art)}
-                            className="p-1.5 border border-[rgba(28,32,38,0.2)] hover:border-[#3c4489] text-[#1c2026] cursor-pointer"
+                            className="p-1.5 border border-[rgba(0,0,0,0.2)] hover:border-[#3b2416] text-[#000000] cursor-pointer"
                             title="Edit article"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <Link
                             href={getArticleHref(art.slug)}
-                            className="p-1.5 border border-[rgba(28,32,38,0.2)] hover:border-[#26523c] text-[#1c2026]"
+                            className="p-1.5 border border-[rgba(0,0,0,0.2)] hover:border-[#26523c] text-[#000000]"
                             title="View article"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -701,7 +686,7 @@ export function AdminCmsClient({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteSlug(null)}
-                                className="px-2 py-1 border border-[rgba(28,32,38,0.2)] text-xs cursor-pointer"
+                                className="px-2 py-1 border border-[rgba(0,0,0,0.2)] text-xs cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -711,7 +696,7 @@ export function AdminCmsClient({
                               type="button"
                               disabled={busy}
                               onClick={() => setConfirmDeleteSlug(art.slug)}
-                              className="p-1.5 border border-[rgba(28,32,38,0.2)] hover:border-[#8a2940] text-[#8a2940] cursor-pointer"
+                              className="p-1.5 border border-[rgba(0,0,0,0.2)] hover:border-[#8a2940] text-[#8a2940] cursor-pointer"
                               title="Delete article"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -732,16 +717,16 @@ export function AdminCmsClient({
       {activeTab === "compose" && (
         <form
           onSubmit={handleSaveArticle}
-          className="bg-[#ffffff] border border-[rgba(28,32,38,0.14)] p-6 sm:p-8 space-y-6"
+          className="bg-[#ffffff] border border-[rgba(0,0,0,0.14)] p-6 sm:p-8 space-y-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[rgba(28,32,38,0.12)]">
-            <h2 className="font-display text-2xl font-bold text-[#1c2026]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[rgba(0,0,0,0.12)]">
+            <h2 className="font-display text-2xl font-bold text-[#000000]">
               {form.editingSlug ? `Editing: ${form.title}` : "Publish New Article"}
             </h2>
             <button
               type="button"
               onClick={() => setPreviewMode(!previewMode)}
-              className="px-3.5 py-1.5 border border-[rgba(28,32,38,0.22)] text-xs font-semibold hover:border-[#3c4489] cursor-pointer"
+              className="px-3.5 py-1.5 border border-[rgba(0,0,0,0.22)] text-xs font-semibold hover:border-[#3b2416] cursor-pointer"
             >
               {previewMode ? "Back to Editor" : "Preview Typography"}
             </button>
@@ -749,20 +734,20 @@ export function AdminCmsClient({
 
           {previewMode ? (
             <div className="max-w-3xl mx-auto py-4">
-              <p className="text-xs uppercase tracking-wider font-bold text-[#3c4489] mb-2">
-                {form.century} &bull; {form.period} &bull; {form.state}
+              <p className="text-xs uppercase tracking-wider font-bold text-[#3b2416] mb-2">
+                {form.theme} &bull; {form.period} &bull; {form.places}
               </p>
-              <h1 className="font-display text-4xl font-bold text-[#1c2026] mb-3">
+              <h1 className="font-display text-4xl font-bold text-[#000000] mb-3">
                 {form.title || "Untitled Article"}
               </h1>
-              <p className="text-lg text-[#4a515a] mb-6">{form.subtitle}</p>
+              <p className="text-lg text-[#404040] mb-6">{form.subtitle}</p>
               <MarkdownRenderer content={form.content} />
             </div>
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
                 <div className="md:col-span-8">
-                  <label className="block text-xs uppercase tracking-wider font-bold text-[#4a515a] mb-1.5">
+                  <label className="block text-xs uppercase tracking-wider font-bold text-[#404040] mb-1.5">
                     Article Title *
                   </label>
                   <input
@@ -770,23 +755,23 @@ export function AdminCmsClient({
                     required
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    placeholder="e.g. How Town Charters Shaped Early State Assemblies"
-                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-sm"
+                    placeholder="e.g. Town Charters and Civic Halls of the 1780s"
+                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs uppercase tracking-wider font-bold text-[#4a515a] mb-1.5">
+                  <label className="block text-xs uppercase tracking-wider font-bold text-[#404040] mb-1.5">
                     Publish Date
                   </label>
                   <input
                     type="date"
                     value={form.publishedAt}
                     onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
-                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-sm"
+                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs uppercase tracking-wider font-bold text-[#4a515a] mb-1.5">
+                  <label className="block text-xs uppercase tracking-wider font-bold text-[#404040] mb-1.5">
                     Status
                   </label>
                   <select
@@ -794,7 +779,7 @@ export function AdminCmsClient({
                     onChange={(e) =>
                       setForm({ ...form, status: e.target.value as ArticleStatus })
                     }
-                    className="w-full h-10 px-2.5 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-sm"
+                    className="w-full h-10 px-2.5 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-sm"
                   >
                     <option value="published">Published</option>
                     <option value="draft">Draft</option>
@@ -804,7 +789,7 @@ export function AdminCmsClient({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-bold text-[#4a515a] mb-1.5">
+                  <label className="block text-xs uppercase tracking-wider font-bold text-[#404040] mb-1.5">
                     Subtitle / Editorial Deck
                   </label>
                   <input
@@ -812,174 +797,132 @@ export function AdminCmsClient({
                     value={form.subtitle}
                     onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
                     placeholder="Concise supporting sentence beneath the headline"
-                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-sm"
+                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-bold text-[#4a515a] mb-1.5">
-                    Homepage Feed Excerpt *
+                  <label className="block text-xs uppercase tracking-wider font-bold text-[#404040] mb-1.5">
+                    Latest Posts Excerpt *
                   </label>
                   <input
                     type="text"
                     required
                     value={form.excerpt}
                     onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-                    placeholder="2-line summary shown in the chronological feed"
-                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-sm"
+                    placeholder="Summary shown on Latest Posts cards"
+                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-sm"
                   />
                 </div>
               </div>
 
-              {/* Taxonomy Assignment Grid (Century / Subject / State + History of Parliament 5 Facets) */}
-              <div className="p-5 bg-[#faf8f2] border border-[rgba(28,32,38,0.14)] space-y-4">
-                <h3 className="text-xs uppercase tracking-[0.14em] font-bold text-[#3c4489]">
-                  Classification &amp; Explore Facet Tags
+              {/* Required 5 Tags: THEME, PERIOD, PEOPLE, PLACES, THINGS */}
+              <div className="p-5 bg-[#f5f5eb]/65 border border-[rgba(0,0,0,0.14)] space-y-4">
+                <h3 className="text-xs uppercase tracking-[0.14em] font-bold text-[#3b2416]">
+                  Required Article Tags (Theme, Period, People, Places, Things)
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#4a515a] mb-1">
-                      Century Timeline
+                    <label className="block text-xs font-semibold text-[#404040] mb-1">
+                      Theme *
                     </label>
-                    <select
-                      value={form.century}
-                      onChange={(e) =>
-                        setForm({ ...form, century: e.target.value as CenturyOption })
-                      }
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
-                    >
-                      {CENTURIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#4a515a] mb-1">
-                      Subject Matter
-                    </label>
-                    <select
-                      value={form.subject}
-                      onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
-                    >
-                      {SUBJECTS.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#4a515a] mb-1">
-                      State / Region
-                    </label>
-                    <select
-                      value={form.state}
-                      onChange={(e) => setForm({ ...form, state: e.target.value })}
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
-                    >
-                      {APPALACHIAN_AND_REGIONAL_STATES.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#4a515a] mb-1">
-                      Period
-                    </label>
-                    <select
-                      value={form.period}
-                      onChange={(e) =>
-                        setForm({ ...form, period: e.target.value as PeriodOption })
-                      }
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
-                    >
-                      {PERIODS.map((p) => (
-                        <option key={p} value={p}>
-                          {p}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#4a515a] mb-1">
-                      Theme
-                    </label>
-                    <select
+                    <input
+                      list="cfs-themes-list"
+                      required
                       value={form.theme}
                       onChange={(e) => setForm({ ...form, theme: e.target.value })}
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
-                    >
+                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(0,0,0,0.2)] text-sm"
+                    />
+                    <datalist id="cfs-themes-list">
                       {THEMES.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
+                        <option key={t} value={t} />
                       ))}
-                    </select>
+                    </datalist>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4a515a] mb-1">
-                      Collection
-                    </label>
-                    <select
-                      value={form.collection}
-                      onChange={(e) => setForm({ ...form, collection: e.target.value })}
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
-                    >
-                      {COLLECTIONS.map((col) => (
-                        <option key={col} value={col}>
-                          {col}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#4a515a] mb-1">
-                      Prime Minister
+                    <label className="block text-xs font-semibold text-[#404040] mb-1">
+                      Period *
                     </label>
                     <input
-                      type="text"
-                      value={form.primeMinister}
-                      onChange={(e) =>
-                        setForm({ ...form, primeMinister: e.target.value })
-                      }
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
+                      list="cfs-periods-list"
+                      required
+                      value={form.period}
+                      onChange={(e) => setForm({ ...form, period: e.target.value })}
+                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(0,0,0,0.2)] text-sm"
                     />
+                    <datalist id="cfs-periods-list">
+                      {PERIODS.map((p) => (
+                        <option key={p} value={p} />
+                      ))}
+                    </datalist>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4a515a] mb-1">
-                      Monarch
+                    <label className="block text-xs font-semibold text-[#404040] mb-1">
+                      People *
                     </label>
                     <input
-                      type="text"
-                      value={form.monarch}
-                      onChange={(e) => setForm({ ...form, monarch: e.target.value })}
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
+                      list="cfs-people-list"
+                      required
+                      value={form.people}
+                      onChange={(e) => setForm({ ...form, people: e.target.value })}
+                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(0,0,0,0.2)] text-sm"
                     />
+                    <datalist id="cfs-people-list">
+                      {PEOPLE_PRESETS.map((p) => (
+                        <option key={p} value={p} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#404040] mb-1">
+                      Places *
+                    </label>
+                    <input
+                      list="cfs-places-list"
+                      required
+                      value={form.places}
+                      onChange={(e) => setForm({ ...form, places: e.target.value })}
+                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(0,0,0,0.2)] text-sm"
+                    />
+                    <datalist id="cfs-places-list">
+                      {PLACES_PRESETS.map((p) => (
+                        <option key={p} value={p} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#404040] mb-1">
+                      Things *
+                    </label>
+                    <input
+                      list="cfs-things-list"
+                      required
+                      value={form.things}
+                      onChange={(e) => setForm({ ...form, things: e.target.value })}
+                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(0,0,0,0.2)] text-sm"
+                    />
+                    <datalist id="cfs-things-list">
+                      {THINGS_PRESETS.map((t) => (
+                        <option key={t} value={t} />
+                      ))}
+                    </datalist>
                   </div>
                 </div>
               </div>
 
-              {/* Cover Image & Featured Controls */}
+              {/* Cover Image & Anonymous Byline */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
                 <div className="md:col-span-5">
-                  <label className="block text-xs uppercase tracking-wider font-bold text-[#4a515a] mb-1.5">
-                    Archival Cover Image
+                  <label className="block text-xs uppercase tracking-wider font-bold text-[#404040] mb-1.5">
+                    Article Image
                   </label>
                   <select
                     value={form.coverImage}
                     onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-                    className="w-full h-10 px-2.5 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-sm mb-2"
+                    className="w-full h-10 px-2.5 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-sm mb-2"
                   >
                     {GALLERY_IMAGES.map((img) => (
                       <option key={img.path} value={img.path}>
@@ -991,45 +934,45 @@ export function AdminCmsClient({
                     type="text"
                     value={form.coverCaption}
                     onChange={(e) => setForm({ ...form, coverCaption: e.target.value })}
-                    placeholder="Optional archival caption beneath banner"
-                    className="w-full h-9 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-xs"
+                    placeholder="Optional image caption"
+                    className="w-full h-9 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-xs"
                   />
                 </div>
 
                 <div className="md:col-span-4">
-                  <label className="block text-xs uppercase tracking-wider font-bold text-[#4a515a] mb-1.5">
-                    Author Byline
+                  <label className="block text-xs uppercase tracking-wider font-bold text-[#404040] mb-1.5">
+                    Anonymous Byline
                   </label>
                   <input
                     type="text"
                     value={form.authorName}
                     onChange={(e) => setForm({ ...form, authorName: e.target.value })}
-                    placeholder="Author name"
-                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-sm mb-2"
+                    placeholder="Fellowship Contributor"
+                    className="w-full h-10 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-sm mb-2"
                   />
                   <input
                     type="text"
                     value={form.authorRole}
                     onChange={(e) => setForm({ ...form, authorRole: e.target.value })}
-                    placeholder="Role / Title"
-                    className="w-full h-9 px-3 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] text-xs"
+                    placeholder="Editorial Desk"
+                    className="w-full h-9 px-3 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] text-xs"
                   />
                 </div>
 
-                <div className="md:col-span-3 p-4 bg-[#faf8f2] border border-[rgba(28,32,38,0.14)]">
-                  <label className="flex items-center gap-2.5 text-sm font-semibold text-[#1c2026] cursor-pointer">
+                <div className="md:col-span-3 p-4 bg-[#f5f5eb]/65 border border-[rgba(0,0,0,0.14)]">
+                  <label className="flex items-center gap-2.5 text-sm font-semibold text-[#000000] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.featured}
                       onChange={(e) => setForm({ ...form, featured: e.target.checked })}
-                      className="w-4 h-4 accent-[#8a2940]"
+                      className="w-4 h-4 accent-[#3b2416]"
                     />
-                    <span>Feature Above Fold</span>
+                    <span>Feature in Latest</span>
                   </label>
                   {form.featured && (
                     <div className="mt-2.5">
                       <label className="block text-xs text-[#6c727a] mb-1">
-                        Slot Priority (1 = Hero)
+                        Display Priority
                       </label>
                       <input
                         type="number"
@@ -1039,7 +982,7 @@ export function AdminCmsClient({
                         onChange={(e) =>
                           setForm({ ...form, featuredRank: Number(e.target.value) || 2 })
                         }
-                        className="w-full h-8 px-2 bg-[#ffffff] border border-[rgba(28,32,38,0.2)] text-sm"
+                        className="w-full h-8 px-2 bg-[#ffffff] border border-[rgba(0,0,0,0.2)] text-sm"
                       />
                     </div>
                   )}
@@ -1047,15 +990,15 @@ export function AdminCmsClient({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider font-bold text-[#4a515a] mb-1.5">
-                  Long-Form Article Body * (Supports ## Headings, &gt; Blockquotes, - Lists, **bold**, *italic*)
+                <label className="block text-xs uppercase tracking-wider font-bold text-[#404040] mb-1.5">
+                  Article Body * (Supports ## Headings, &gt; Blockquotes, - Lists, **bold**, *italic*)
                 </label>
                 <textarea
                   required
                   rows={12}
                   value={form.content}
                   onChange={(e) => setForm({ ...form, content: e.target.value })}
-                  className="w-full p-4 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] font-serif-body text-base leading-relaxed focus:outline-none focus:border-[#3c4489]"
+                  className="w-full p-4 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] font-serif-body text-base leading-relaxed focus:outline-none focus:border-[#3b2416]"
                 />
               </div>
 
@@ -1063,14 +1006,14 @@ export function AdminCmsClient({
                 <button
                   type="button"
                   onClick={() => setActiveTab("articles")}
-                  className="px-4 py-2.5 border border-[rgba(28,32,38,0.22)] text-sm font-semibold cursor-pointer"
+                  className="px-4 py-2.5 border border-[rgba(0,0,0,0.22)] text-sm font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-6 py-2.5 bg-[#3c4489] hover:bg-[#2c336b] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+                  className="px-6 py-2.5 bg-[#3b2416] hover:bg-[#2a190f] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
                 >
                   {busy
                     ? "Saving..."
@@ -1084,55 +1027,55 @@ export function AdminCmsClient({
         </form>
       )}
 
-      {/* TAB 3: BATCH IMPORT & SEED CONTROLS */}
+      {/* TAB 3: BATCH IMPORT & PLACEHOLDER CONTROLS */}
       {activeTab === "batch" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 bg-[#ffffff] border border-[rgba(28,32,38,0.14)] p-6">
+          <div className="lg:col-span-8 bg-[#ffffff] border border-[rgba(0,0,0,0.14)] p-6">
             <div className="flex items-center gap-2 mb-2">
-              <FileUp className="w-5 h-5 text-[#3c4489]" />
-              <h2 className="font-display text-2xl font-bold text-[#1c2026]">
+              <FileUp className="w-5 h-5 text-[#3b2416]" />
+              <h2 className="font-display text-2xl font-bold text-[#000000]">
                 Batch Article Importer (JSON)
               </h2>
             </div>
-            <p className="text-sm text-[#4a515a] mb-4">
-              When your initial batch of articles is ready, paste a JSON array below to
-              create or update multiple tagged essays in one Node.js operation.
+            <p className="text-sm text-[#404040] mb-4">
+              Paste a JSON array of articles tagged with <code>theme</code>,{" "}
+              <code>period</code>, <code>people</code>, <code>places</code>, and{" "}
+              <code>things</code> to publish a batch at once.
             </p>
             <textarea
               rows={15}
               value={batchJson}
               onChange={(e) => setBatchJson(e.target.value)}
-              className="w-full p-3.5 bg-[#f5f5eb] border border-[rgba(28,32,38,0.2)] font-mono text-xs leading-relaxed mb-4"
+              className="w-full p-3.5 bg-[#f5f5eb] border border-[rgba(0,0,0,0.2)] font-mono text-xs leading-relaxed mb-4"
             />
             <button
               type="button"
               disabled={busy}
               onClick={() => handleBatchAction("import")}
-              className="px-5 py-2.5 bg-[#3c4489] hover:bg-[#2c336b] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+              className="px-5 py-2.5 bg-[#3b2416] hover:bg-[#2a190f] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
             >
               {busy ? "Importing..." : "Import Batch Now"}
             </button>
           </div>
 
           <div className="lg:col-span-4 space-y-5">
-            <div className="bg-[#ffffff] border border-[rgba(28,32,38,0.14)] p-6">
-              <h3 className="font-display text-xl font-bold text-[#1c2026] mb-2">
-                Starter Archive Controls
+            <div className="bg-[#ffffff] border border-[rgba(0,0,0,0.14)] p-6">
+              <h3 className="font-display text-xl font-bold text-[#000000] mb-2">
+                Placeholder Controls
               </h3>
-              <p className="text-sm text-[#4a515a] leading-relaxed mb-4">
-                Since your article batch isn&apos;t finalized yet, you can restore the 8
-                curated starter articles or clear the archive to verify the clean empty
-                state.
+              <p className="text-sm text-[#404040] leading-relaxed mb-4">
+                Restore the 8 anonymous placeholder articles or clear the archive when
+                ready to publish your first batch.
               </p>
               <div className="space-y-2.5">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => handleBatchAction("reset-seed")}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#26523c] hover:bg-[#1c2026] text-white text-sm font-semibold cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#26523c] hover:bg-[#000000] text-white text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>Restore 8 Starter Sample Articles</span>
+                  <span>Restore Placeholder Articles</span>
                 </button>
                 {confirmClearAll ? (
                   <div className="flex gap-2">
@@ -1147,7 +1090,7 @@ export function AdminCmsClient({
                     <button
                       type="button"
                       onClick={() => setConfirmClearAll(false)}
-                      className="px-3 py-2.5 border border-[rgba(28,32,38,0.2)] text-xs font-semibold cursor-pointer"
+                      className="px-3 py-2.5 border border-[rgba(0,0,0,0.2)] text-xs font-semibold cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -1160,7 +1103,7 @@ export function AdminCmsClient({
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#8a2940] text-[#8a2940] hover:bg-[#8a2940] hover:text-white text-sm font-semibold cursor-pointer transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                    <span>Clear All Articles (Empty State)</span>
+                    <span>Clear All Articles</span>
                   </button>
                 )}
               </div>
@@ -1171,23 +1114,23 @@ export function AdminCmsClient({
 
       {/* TAB 4: SUBSCRIBERS */}
       {activeTab === "subscribers" && (
-        <div className="bg-[#ffffff] border border-[rgba(28,32,38,0.14)] p-6">
+        <div className="bg-[#ffffff] border border-[rgba(0,0,0,0.14)] p-6">
           <div className="flex items-center gap-2 mb-4">
             <Users className="w-5 h-5 text-[#26523c]" />
-            <h2 className="font-display text-2xl font-bold text-[#1c2026]">
+            <h2 className="font-display text-2xl font-bold text-[#000000]">
               Dispatch Subscribers
             </h2>
           </div>
           {subscribers.length === 0 ? (
-            <p className="text-sm text-[#4a515a]">
+            <p className="text-sm text-[#404040]">
               No subscribers yet. Readers who sign up via the Dispatch Subscribe box appear
               here.
             </p>
           ) : (
-            <ul className="divide-y divide-[rgba(28,32,38,0.1)] text-sm">
+            <ul className="divide-y divide-[rgba(0,0,0,0.1)] text-sm">
               {subscribers.map((sub) => (
                 <li key={sub.id} className="py-3 flex items-center justify-between">
-                  <span className="font-semibold text-[#1c2026]">{sub.email}</span>
+                  <span className="font-semibold text-[#000000]">{sub.email}</span>
                   <span className="text-xs text-[#6c727a]">
                     {new Date(sub.subscribedAt).toLocaleString()}
                   </span>

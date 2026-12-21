@@ -5,7 +5,6 @@ import {
   Article,
   ArticleFilterQuery,
   ArticleInput,
-  CENTURIES,
   FacetCount,
   PERIODS,
   Subscriber,
@@ -108,21 +107,6 @@ export async function queryArticles(
 
   const normalize = (value?: string) => (value ? value.trim().toLowerCase() : "");
 
-  if (filters.century && normalize(filters.century) !== "all") {
-    const target = normalize(filters.century);
-    items = items.filter((a) => normalize(a.century) === target);
-  }
-
-  if (filters.subject && normalize(filters.subject) !== "all") {
-    const target = normalize(filters.subject);
-    items = items.filter((a) => normalize(a.subject) === target);
-  }
-
-  if (filters.state && normalize(filters.state) !== "all") {
-    const target = normalize(filters.state);
-    items = items.filter((a) => normalize(a.state) === target);
-  }
-
   if (filters.theme && normalize(filters.theme) !== "all") {
     const target = normalize(filters.theme);
     items = items.filter((a) => normalize(a.theme) === target);
@@ -133,19 +117,19 @@ export async function queryArticles(
     items = items.filter((a) => normalize(a.period) === target);
   }
 
-  if (filters.primeMinister && normalize(filters.primeMinister) !== "all") {
-    const target = normalize(filters.primeMinister);
-    items = items.filter((a) => normalize(a.primeMinister) === target);
+  if (filters.people && normalize(filters.people) !== "all") {
+    const target = normalize(filters.people);
+    items = items.filter((a) => normalize(a.people) === target);
   }
 
-  if (filters.monarch && normalize(filters.monarch) !== "all") {
-    const target = normalize(filters.monarch);
-    items = items.filter((a) => normalize(a.monarch) === target);
+  if (filters.places && normalize(filters.places) !== "all") {
+    const target = normalize(filters.places);
+    items = items.filter((a) => normalize(a.places) === target);
   }
 
-  if (filters.collection && normalize(filters.collection) !== "all") {
-    const target = normalize(filters.collection);
-    items = items.filter((a) => normalize(a.collection) === target);
+  if (filters.things && normalize(filters.things) !== "all") {
+    const target = normalize(filters.things);
+    items = items.filter((a) => normalize(a.things) === target);
   }
 
   if (filters.q && filters.q.trim()) {
@@ -156,15 +140,11 @@ export async function queryArticles(
         a.subtitle,
         a.excerpt,
         a.content,
-        a.author.name,
-        a.subject,
-        a.state,
         a.theme,
         a.period,
-        a.primeMinister,
-        a.monarch,
-        a.collection,
-        a.century,
+        a.people,
+        a.places,
+        a.things,
       ]
         .join(" ")
         .toLowerCase()
@@ -233,27 +213,24 @@ export async function createArticle(
     excerpt: input.excerpt.trim(),
     content: input.content.trim(),
     author: {
-      name: input.author?.name?.trim() || "Editorial Desk",
-      role: input.author?.role?.trim() || "Contributing Historian",
+      name: input.author?.name?.trim() || "Fellowship Contributor",
+      role: input.author?.role?.trim() || "Editorial Desk",
       bio:
         input.author?.bio?.trim() ||
-        "Contributor to The History of Parliament editorial and public-history research hub.",
+        "Anonymous archival contributor to Century Fellowship Society.",
     },
     publishedAt: input.publishedAt || today,
     readingTimeMinutes: estimateReadingTime(input.content),
-    coverImage: input.coverImage?.trim() || "/images/hero-parliament-hall.jpg",
+    coverImage: input.coverImage?.trim() || "/images/hero-assembly-hall.jpg",
     coverCaption: input.coverCaption?.trim() || undefined,
     featured: Boolean(input.featured),
     featuredRank: input.featured ? input.featuredRank ?? 2 : undefined,
     status: input.status ?? "published",
-    century: input.century,
-    subject: input.subject.trim(),
-    state: input.state.trim() || "United Kingdom",
     theme: input.theme.trim(),
-    period: input.period,
-    primeMinister: input.primeMinister?.trim() || "Not Applicable",
-    monarch: input.monarch?.trim() || "Not Applicable",
-    collection: input.collection.trim(),
+    period: input.period.trim(),
+    people: input.people.trim(),
+    places: input.places.trim(),
+    things: input.things.trim(),
     furtherReading: input.furtherReading,
     isSampleSeed: false,
   };
@@ -295,15 +272,11 @@ export async function updateArticle(
     featured: patch.featured !== undefined ? patch.featured : existing.featured,
     featuredRank: patch.featuredRank !== undefined ? patch.featuredRank : existing.featuredRank,
     status: patch.status ?? existing.status,
-    century: patch.century ?? existing.century,
-    subject: patch.subject !== undefined ? patch.subject.trim() : existing.subject,
-    state: patch.state !== undefined ? patch.state.trim() : existing.state,
     theme: patch.theme !== undefined ? patch.theme.trim() : existing.theme,
-    period: patch.period ?? existing.period,
-    primeMinister:
-      patch.primeMinister !== undefined ? patch.primeMinister.trim() : existing.primeMinister,
-    monarch: patch.monarch !== undefined ? patch.monarch.trim() : existing.monarch,
-    collection: patch.collection !== undefined ? patch.collection.trim() : existing.collection,
+    period: patch.period !== undefined ? patch.period.trim() : existing.period,
+    people: patch.people !== undefined ? patch.people.trim() : existing.people,
+    places: patch.places !== undefined ? patch.places.trim() : existing.places,
+    things: patch.things !== undefined ? patch.things.trim() : existing.things,
     furtherReading: patch.furtherReading ?? existing.furtherReading,
     isSampleSeed: false,
   };
@@ -393,20 +366,14 @@ export async function getTaxonomySummary(dataDir?: string): Promise<TaxonomySumm
   return {
     totalPublished: published.length,
     totalDrafts: drafts.length,
-    centuries: buildFacetCounts(
-      published.map((a) => a.century),
-      CENTURIES
-    ),
-    subjects: buildFacetCounts(published.map((a) => a.subject)),
-    states: buildFacetCounts(published.map((a) => a.state)),
     themes: buildFacetCounts(published.map((a) => a.theme)),
     periods: buildFacetCounts(
       published.map((a) => a.period),
       PERIODS
     ),
-    primeMinisters: buildFacetCounts(published.map((a) => a.primeMinister)),
-    monarchs: buildFacetCounts(published.map((a) => a.monarch)),
-    collections: buildFacetCounts(published.map((a) => a.collection)),
+    people: buildFacetCounts(published.map((a) => a.people)),
+    places: buildFacetCounts(published.map((a) => a.places)),
+    things: buildFacetCounts(published.map((a) => a.things)),
   };
 }
 

@@ -66,7 +66,7 @@ if ($method === 'GET') {
         $filtered = array_values(array_filter($filtered, static fn($a) => empty($a['featured'])));
     }
 
-    $facetFilters = ['century', 'subject', 'state', 'theme', 'period', 'primeMinister', 'monarch', 'collection'];
+    $facetFilters = ['theme', 'period', 'people', 'places', 'things'];
     foreach ($facetFilters as $key) {
         $val = strtolower(trim((string)($_GET[$key] ?? '')));
         if ($val !== '' && $val !== 'all') {
@@ -85,15 +85,11 @@ if ($method === 'GET') {
                 (string)($a['subtitle'] ?? ''),
                 (string)($a['excerpt'] ?? ''),
                 (string)($a['content'] ?? ''),
-                (string)($a['author']['name'] ?? ''),
-                (string)($a['subject'] ?? ''),
-                (string)($a['state'] ?? ''),
                 (string)($a['theme'] ?? ''),
                 (string)($a['period'] ?? ''),
-                (string)($a['primeMinister'] ?? ''),
-                (string)($a['monarch'] ?? ''),
-                (string)($a['collection'] ?? ''),
-                (string)($a['century'] ?? ''),
+                (string)($a['people'] ?? ''),
+                (string)($a['places'] ?? ''),
+                (string)($a['things'] ?? ''),
             ]));
             return str_contains($haystack, $q);
         }));
@@ -154,22 +150,19 @@ if ($method === 'PATCH' || $method === 'PUT') {
             'content' => $nextContent,
             'readingTimeMinutes' => hop_estimate_reading_time($nextContent),
             'author' => $patchAuthor !== null ? [
-                'name' => trim((string)($patchAuthor['name'] ?? $existingAuthor['name'] ?? 'Editorial Desk')),
-                'role' => trim((string)($patchAuthor['role'] ?? $existingAuthor['role'] ?? 'Contributing Historian')),
+                'name' => trim((string)($patchAuthor['name'] ?? $existingAuthor['name'] ?? 'Fellowship Contributor')),
+                'role' => trim((string)($patchAuthor['role'] ?? $existingAuthor['role'] ?? 'Editorial Desk')),
                 'bio' => trim((string)($patchAuthor['bio'] ?? $existingAuthor['bio'] ?? '')),
             ] : $existingAuthor,
             'publishedAt' => array_key_exists('publishedAt', $body) ? (string)$body['publishedAt'] : $existing['publishedAt'],
             'coverImage' => array_key_exists('coverImage', $body) ? trim((string)$body['coverImage']) : $existing['coverImage'],
             'featured' => array_key_exists('featured', $body) ? (bool)$body['featured'] : (bool)($existing['featured'] ?? false),
             'status' => array_key_exists('status', $body) ? (($body['status'] === 'draft') ? 'draft' : 'published') : ($existing['status'] ?? 'published'),
-            'century' => array_key_exists('century', $body) ? (string)$body['century'] : $existing['century'],
-            'subject' => array_key_exists('subject', $body) ? trim((string)$body['subject']) : $existing['subject'],
-            'state' => array_key_exists('state', $body) ? trim((string)$body['state']) : $existing['state'],
             'theme' => array_key_exists('theme', $body) ? trim((string)$body['theme']) : $existing['theme'],
-            'period' => array_key_exists('period', $body) ? (string)$body['period'] : $existing['period'],
-            'primeMinister' => array_key_exists('primeMinister', $body) ? trim((string)$body['primeMinister']) : ($existing['primeMinister'] ?? 'Not Applicable'),
-            'monarch' => array_key_exists('monarch', $body) ? trim((string)$body['monarch']) : ($existing['monarch'] ?? 'Not Applicable'),
-            'collection' => array_key_exists('collection', $body) ? trim((string)$body['collection']) : $existing['collection'],
+            'period' => array_key_exists('period', $body) ? trim((string)$body['period']) : $existing['period'],
+            'people' => array_key_exists('people', $body) ? trim((string)$body['people']) : $existing['people'],
+            'places' => array_key_exists('places', $body) ? trim((string)$body['places']) : $existing['places'],
+            'things' => array_key_exists('things', $body) ? trim((string)$body['things']) : $existing['things'],
             'isSampleSeed' => false,
         ]);
 

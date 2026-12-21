@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { CENTURIES, PERIODS } from "./types";
 
 export const furtherReadingSchema = z.object({
   title: z.string().min(1),
@@ -9,7 +8,7 @@ export const furtherReadingSchema = z.object({
 
 export const articleAuthorSchema = z.object({
   name: z.string().min(1).max(120),
-  role: z.string().max(120).optional().default("Contributing Historian"),
+  role: z.string().max(120).optional().default("Editorial Desk"),
   bio: z.string().max(500).optional().default(""),
 });
 
@@ -29,14 +28,11 @@ export const createArticleSchema = z.object({
   featured: z.boolean().optional().default(false),
   featuredRank: z.number().int().min(1).max(10).optional(),
   status: z.enum(["published", "draft"]).optional().default("published"),
-  century: z.enum(CENTURIES),
-  subject: z.string().min(2).max(100),
-  state: z.string().min(2).max(100),
-  theme: z.string().min(2).max(100),
-  period: z.enum(PERIODS),
-  primeMinister: z.string().max(120).optional().default("Not Applicable"),
-  monarch: z.string().max(120).optional().default("Not Applicable"),
-  collection: z.string().min(2).max(120),
+  theme: z.string().min(2).max(120),
+  period: z.string().min(2).max(120),
+  people: z.string().min(2).max(120),
+  places: z.string().min(2).max(120),
+  things: z.string().min(2).max(120),
   furtherReading: z.array(furtherReadingSchema).optional(),
 });
 

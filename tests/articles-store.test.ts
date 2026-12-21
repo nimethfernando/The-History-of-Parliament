@@ -19,16 +19,16 @@ import {
 
 let tempDir: string;
 
-describe("Node.js Articles & Subscribers Store", () => {
+describe("Articles & Subscribers Store", () => {
   before(async () => {
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "hop-store-test-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "cfs-store-test-"));
   });
 
   after(async () => {
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 
-  it("bootstraps starter seed articles in descending chronological order", async () => {
+  it("bootstraps starter placeholder articles in descending chronological order", async () => {
     const articles = await getAllArticles({ dataDir: tempDir });
     assert.equal(articles.length, 8);
     for (let i = 1; i < articles.length; i += 1) {
@@ -39,31 +39,30 @@ describe("Node.js Articles & Subscribers Store", () => {
     }
   });
 
-  it("filters accurately by state, century, and History of Parliament facets", async () => {
-    const virginia = await queryArticles({ state: "Virginia" }, tempDir);
-    assert.equal(virginia.total, 2);
+  it("filters accurately by Theme, Period, People, Places, and Things", async () => {
+    const places = await queryArticles({ places: "Virginia" }, tempDir);
+    assert.equal(places.total, 1);
 
-    const interregnum = await queryArticles({ period: "Interregnum" }, tempDir);
-    assert.equal(interregnum.total, 1);
-    assert.equal(interregnum.items[0].state, "Massachusetts");
+    const period = await queryArticles({ period: "Pre-1700" }, tempDir);
+    assert.equal(period.total, 1);
+    assert.equal(period.items[0].places, "New England");
 
-    const century1900s = await queryArticles({ century: "1900s" }, tempDir);
-    assert.equal(century1900s.total, 2);
+    const things = await queryArticles({ things: "Vintage Farm Trucks" }, tempDir);
+    assert.equal(things.total, 1);
   });
 
   it("supports creating, updating, featuring, and deleting an article", async () => {
     const created = await createArticle(
       {
-        title: "Town Commons of 1781 North Carolina",
+        title: "Town Commons of 1781 Piedmont",
         excerpt: "Examining legislative petitions in Piedmont county courts.",
         content:
-          "County clerks preserved petitions from freeholders across North Carolina.\n\n## Assembly Journals\n\nEach petition recorded local grievances.",
-        century: "1700s",
-        subject: "Local History",
-        state: "North Carolina",
-        theme: "Elections & Franchise",
-        period: "Georgian",
-        collection: "Local & State Heritage",
+          "County clerks preserved petitions from freeholders across rural districts.\n\n## Assembly Journals\n\nEach petition recorded local grievances.",
+        theme: "Local Heritage",
+        period: "1700s",
+        people: "County Freeholders",
+        places: "North Carolina",
+        things: "County Petitions",
         featured: false,
         status: "published",
         publishedAt: "2026-12-16",
@@ -71,7 +70,7 @@ describe("Node.js Articles & Subscribers Store", () => {
       tempDir
     );
 
-    assert.equal(created.slug, "town-commons-of-1781-north-carolina");
+    assert.equal(created.slug, "town-commons-of-1781-piedmont");
     assert.equal(created.featured, false);
 
     const updated = await updateArticle(
@@ -84,7 +83,7 @@ describe("Node.js Articles & Subscribers Store", () => {
 
     const fetched = await getArticleBySlug(created.slug, { dataDir: tempDir });
     assert.ok(fetched);
-    assert.equal(fetched.state, "North Carolina");
+    assert.equal(fetched.places, "North Carolina");
 
     const deleted = await deleteArticle(created.slug, tempDir);
     assert.equal(deleted, true);
@@ -97,16 +96,15 @@ describe("Node.js Articles & Subscribers Store", () => {
     const batch = await batchImportArticles(
       [
         {
-          title: "Batch Essay on Ohio Canal Petitions",
-          excerpt: "Nineteenth-century legislative debates over state canals.",
+          title: "Batch Essay on Canal Petitions",
+          excerpt: "Nineteenth-century civic debates over inland canals.",
           content:
-            "State legislators weighed financing schemes across Ohio valleys in 1825.",
-          century: "1800s",
-          subject: "Political History",
-          state: "Ohio",
+            "Legislators weighed financing schemes across river valleys in 1825.",
           theme: "Trade & Rural Life",
-          period: "Georgian",
-          collection: "Local & State Heritage",
+          period: "1800s",
+          people: "Civic Lawmakers",
+          places: "Ohio",
+          things: "Canal Ledgers",
           status: "published",
         },
       ],
@@ -116,7 +114,7 @@ describe("Node.js Articles & Subscribers Store", () => {
 
     const summary = await getTaxonomySummary(tempDir);
     assert.equal(summary.totalPublished, 9);
-    assert.ok(summary.states.some((s) => s.label === "Ohio" && s.count === 1));
+    assert.ok(summary.places.some((p) => p.label === "Ohio" && p.count === 1));
 
     const reset = await resetToSeedArticles(tempDir);
     assert.equal(reset.length, 8);
