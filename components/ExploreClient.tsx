@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Article, FacetCount } from "@/lib/types";
+import { Article, FacetCount, US_STATES } from "@/lib/types";
 import { formatEditorialDate } from "@/lib/date-format";
 import {
   computeTaxonomySummary,
@@ -137,10 +137,44 @@ export function ExploreClient({ initialArticles }: ExploreClientProps) {
       <div className="cfs-brown-arrows" aria-hidden="true" />
 
       <section className="bg-[#ffffff] px-6 sm:px-8 pt-6 pb-14">
-        <p className="text-[16.73px] leading-[1.45] text-[#000000] max-w-3xl mb-8">
-          Explore our collection of online articles arranged by{" "}
-          <strong>Theme, Period, People, Places, and Things</strong>.
-        </p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <p className="text-[16.73px] leading-[1.45] text-[#000000] max-w-2xl">
+            Explore our collection of online articles arranged by{" "}
+            <strong>Theme, Period, People, Places, and Things</strong>.
+          </p>
+
+          <div className="w-full md:w-72 shrink-0">
+            <label
+              htmlFor="explore-us-states-select"
+              className="block text-xs uppercase tracking-[0.12em] font-bold text-[#3b2416] mb-1"
+            >
+              Geography — U.S. States (50)
+            </label>
+            <select
+              id="explore-us-states-select"
+              value={
+                activeFacet === "places" && US_STATES.includes(selectedTerm)
+                  ? selectedTerm
+                  : ""
+              }
+              onChange={(e) => selectFacet("places", e.target.value)}
+              className="w-full h-10 px-3 bg-[#3b2416] text-white text-sm font-semibold rounded-[4px] cursor-pointer"
+            >
+              <option value="">All 50 U.S. States...</option>
+              {US_STATES.map((stateName) => {
+                const count =
+                  taxonomy.places.find(
+                    (p) => p.label.toLowerCase() === stateName.toLowerCase()
+                  )?.count ?? 0;
+                return (
+                  <option key={stateName} value={stateName}>
+                    {stateName} ({count})
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+        </div>
 
         {/* Top Row: Theme, Period, People */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-7 max-w-[1056px] mx-auto mb-8">

@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { SEED_ARTICLES } from "../lib/seed-data";
+import { US_STATES } from "../lib/types";
 import {
   computeTaxonomySummary,
   filterArticlesList,
@@ -9,6 +10,14 @@ import {
 } from "../lib/article-utils";
 
 describe("Static Export & Client Article Utilities", () => {
+  it("provides all 50 U.S. states sorted alphabetically for Geography / Places tagging", () => {
+    assert.equal(US_STATES.length, 50);
+    assert.equal(new Set(US_STATES).size, 50);
+    assert.equal(US_STATES[0], "Alabama");
+    assert.equal(US_STATES[49], "Wyoming");
+    assert.ok(US_STATES.includes("West Virginia"));
+    assert.ok(!US_STATES.includes("District of Columbia"));
+  });
   it("routes prebuilt seed articles to static paths and new slugs to /articles/view/", () => {
     const seedHref = getArticleHref("chambers-charters-unwritten-custom-1789");
     assert.equal(seedHref, "/articles/chambers-charters-unwritten-custom-1789/");

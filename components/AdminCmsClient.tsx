@@ -23,6 +23,7 @@ import {
   Subscriber,
   THEMES,
   THINGS_PRESETS,
+  US_STATES,
 } from "@/lib/types";
 import { formatEditorialDate } from "@/lib/date-format";
 import {
@@ -884,8 +885,23 @@ export function AdminCmsClient({
                       required
                       value={form.places}
                       onChange={(e) => setForm({ ...form, places: e.target.value })}
-                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(0,0,0,0.2)] text-sm"
+                      className="w-full h-9 px-2.5 bg-[#ffffff] border border-[rgba(0,0,0,0.2)] text-sm mb-1.5"
                     />
+                    <select
+                      aria-label="Quick select U.S. State"
+                      value={US_STATES.includes(form.places) ? form.places : ""}
+                      onChange={(e) => {
+                        if (e.target.value) setForm({ ...form, places: e.target.value });
+                      }}
+                      className="w-full h-8 px-2 bg-[#ffffff] border border-[rgba(0,0,0,0.16)] text-xs text-[#404040]"
+                    >
+                      <option value="">Quick-pick U.S. State (50)...</option>
+                      {US_STATES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
                     <datalist id="cfs-places-list">
                       {PLACES_PRESETS.map((p) => (
                         <option key={p} value={p} />

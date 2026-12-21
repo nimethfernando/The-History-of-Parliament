@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
-import { Article, FacetCount } from "@/lib/types";
+import { ChevronLeft, ChevronRight, MapPin, RotateCcw } from "lucide-react";
+import { Article, FacetCount, US_STATES } from "@/lib/types";
 import { formatEditorialDate } from "@/lib/date-format";
 import {
   computeTaxonomySummary,
@@ -255,13 +255,59 @@ export function HomeClientShell({ initialArticles }: HomeClientShellProps) {
 
         {/* Browse our Archive — Exact 3-over-2 Grid (Theme, Period, People / Places, Things) */}
         <section id="archive-browse" className="pt-10 pb-4">
-          <h2 className="font-display text-[30.5px] font-medium leading-[1.15] text-[#000000] mb-5">
-            Browse our Archive
-          </h2>
-          <p className="text-[16.73px] leading-[1.45] text-[#000000] mb-8">
-            Explore our collection of online articles here, arranged by Theme, Period,
-            People, Places or Things:
-          </p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+            <div>
+              <h2 className="font-display text-[30.5px] font-medium leading-[1.15] text-[#000000] mb-3">
+                Browse our Archive
+              </h2>
+              <p className="text-[16.73px] leading-[1.45] text-[#000000]">
+                Explore our collection of online articles here, arranged by Theme,
+                Period, People, Places or Things:
+              </p>
+            </div>
+
+            {/* 50 U.S. States Geography Dropdown under Archive */}
+            <div className="w-full md:w-72 shrink-0">
+              <label
+                htmlFor="archive-us-states-select"
+                className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] font-bold text-[#3b2416] mb-1.5"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Geography — U.S. States (50)</span>
+              </label>
+              <select
+                id="archive-us-states-select"
+                data-testid="archive-us-states-select"
+                value={
+                  activeFacet === "places" && US_STATES.includes(activeTerm)
+                    ? activeTerm
+                    : ""
+                }
+                onChange={(e) => {
+                  const chosen = e.target.value;
+                  if (!chosen) {
+                    resetArchiveFilters();
+                  } else {
+                    selectFacet("places", chosen);
+                  }
+                }}
+                className="w-full h-11 px-3.5 bg-[#3b2416] text-white text-sm font-semibold rounded-[4px] border border-[#3b2416] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#3b2416]/40"
+              >
+                <option value="">All 50 U.S. States...</option>
+                {US_STATES.map((stateName) => {
+                  const count =
+                    taxonomy.places.find(
+                      (p) => p.label.toLowerCase() === stateName.toLowerCase()
+                    )?.count ?? 0;
+                  return (
+                    <option key={stateName} value={stateName}>
+                      {stateName} ({count})
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
 
           {/* Row 1: Theme, Period, People */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-7 max-w-[1056px] mx-auto">
