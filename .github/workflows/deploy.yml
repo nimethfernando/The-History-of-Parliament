@@ -33,33 +33,33 @@ jobs:
       - name: Build Next.js static export + PHP APIs
         run: npm run build
 
-      - name: Deploy ./out/ to Hostinger via SSH (rsync)
-        if: ${{ secrets.SSH_PRIVATE_KEY != '' }}
+      - name: Deploy ./out/ to Hostinger
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ vars.SSH_HOST || '145.79.25.142' }}
           SSH_PORT: ${{ vars.SSH_PORT || '65002' }}
           SSH_USERNAME: ${{ secrets.SSH_USERNAME || 'u458282589' }}
           SSH_TARGET_DIR: ${{ vars.SSH_TARGET_DIR || '/home/u458282589/domains/centuryfellowship.com/public_html/' }}
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
-          rsync -avz --delete \
-            --exclude='.git*' \
-            --exclude='.well-known/' \
-            --exclude='cgi-bin/' \
-            --exclude='api/data/*.json' \
-            --exclude='api/data/*.tmp' \
-            --exclude='default.php' \
-            -e "ssh -p $SSH_PORT -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no -o ConnectTimeout=15" \
-            ./out/ "${SSH_USERNAME}@${SSH_HOST}:${SSH_TARGET_DIR}"
-
-      - name: Deploy ./out/ to Hostinger via FTP
-        if: ${{ secrets.SSH_PRIVATE_KEY == '' }}
-        env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_TARGET_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
-        run: node .github/scripts/ftp-deploy.mjs
+        run: |
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            echo "Deploying via SSH rsync (port $SSH_PORT)..."
+            mkdir -p ~/.ssh
+            printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_deploy
+            chmod 600 ~/.ssh/id_deploy
+            rsync -avz --delete \
+              --exclude='.git*' \
+              --exclude='.well-known/' \
+              --exclude='cgi-bin/' \
+              --exclude='api/data/*.json' \
+              --exclude='api/data/*.tmp' \
+              --exclude='default.php' \
+              -e "ssh -p $SSH_PORT -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no -o ConnectTimeout=15" \
+              ./out/ "${SSH_USERNAME}@${SSH_HOST}:${SSH_TARGET_DIR}"
+          else
+            echo "SSH_PRIVATE_KEY not set; deploying via FTP..."
+            node .github/scripts/ftp-deploy.mjs
+          fi
