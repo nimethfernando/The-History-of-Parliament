@@ -33,30 +33,10 @@ jobs:
       - name: Build Next.js static export + PHP APIs
         run: npm run build
 
-      - name: Deploy ./out/ to Hostinger via LFTP
+      - name: Deploy ./out/ to Hostinger via FTP
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_TARGET_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
-        run: |
-          FTP_HOST=$(echo "$FTP_SERVER" | sed 's|^ftp://||; s|^ftps://||; s|/$||; s|\r||g')
-          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USERNAME" ] || [ -z "$LFTP_PASSWORD" ]; then
-            echo "::error::Missing FTP_SERVER, FTP_USERNAME, or FTP_PASSWORD repository secret."
-            exit 1
-          fi
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lftp
-          mkdir -p ~/.lftp
-          printf '%s\n' \
-            'set cmd:fail-exit yes' \
-            'set ftp:ssl-allow yes' \
-            'set ssl:verify-certificate no' \
-            'set ftp:passive-mode yes' \
-            'set net:max-retries 2' \
-            'set net:reconnect-interval-base 3' \
-            > ~/.lftp/rc
-          if ! lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_HOST" -e "mirror -R --delete --no-perms --no-umask --parallel=2 --verbose=1 --exclude-glob '.git*' --exclude-glob '.well-known/' --exclude-glob '.well-known/**' --exclude-glob 'cgi-bin/' --exclude-glob 'cgi-bin/**' --exclude-glob 'api/data/*.json' --exclude-glob 'api/data/*.tmp' --exclude-glob 'default.php' ./out/ '$FTP_TARGET_DIR'; bye"; then
-            echo "::error::LFTP deploy failed. Verify secrets FTP_SERVER, FTP_USERNAME (must match Hostinger -> Files -> FTP Accounts, e.g. u458282589.centuryfellowship.com), and FTP_PASSWORD."
-            exit 1
-          fi
+        run: node .github/scripts/ftp-deploy.mjs
