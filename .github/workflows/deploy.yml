@@ -35,6 +35,8 @@ jobs:
 
       - name: Deploy ./out/ to Hostinger
         env:
+          DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
+          DEPLOY_URL: ${{ vars.DEPLOY_URL || 'https://centuryfellowship.com/api/deploy.php' }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ vars.SSH_HOST || '145.79.25.142' }}
           SSH_PORT: ${{ vars.SSH_PORT || '65002' }}
@@ -45,7 +47,10 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_TARGET_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
         run: |
-          if [ -n "$SSH_PRIVATE_KEY" ]; then
+          if [ -n "$DEPLOY_SECRET" ]; then
+            echo "Deploying incrementally over HTTPS (port 443)..."
+            node .github/scripts/https-deploy.mjs
+          elif [ -n "$SSH_PRIVATE_KEY" ]; then
             echo "Deploying via SSH rsync (port $SSH_PORT)..."
             mkdir -p ~/.ssh
             printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_deploy
@@ -54,12 +59,11 @@ jobs:
               --exclude='.git*' \
               --exclude='.well-known/' \
               --exclude='cgi-bin/' \
-              --exclude='api/data/*.json' \
-              --exclude='api/data/*.tmp' \
+              --exclude='api/data/' \
               --exclude='default.php' \
               -e "ssh -p $SSH_PORT -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no -o ConnectTimeout=15" \
               ./out/ "${SSH_USERNAME}@${SSH_HOST}:${SSH_TARGET_DIR}"
           else
-            echo "SSH_PRIVATE_KEY not set; deploying via FTP..."
+            echo "DEPLOY_SECRET and SSH_PRIVATE_KEY not set; deploying via FTP..."
             node .github/scripts/ftp-deploy.mjs
           fi

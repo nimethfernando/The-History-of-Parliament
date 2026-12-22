@@ -81,6 +81,8 @@ out
 # Local CMS runtime store (auto-bootstrapped; never overwrite remote data)
 data/
 public/api/data/*.json
+public/api/data/*.tmp
+public/api/data/.deploy-key
 
 # Nuxt.js build / generate output
 .nuxt
