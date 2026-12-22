@@ -43,22 +43,13 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq lftp
           FTP_HOST=$(echo "$FTP_SERVER" | sed 's|^ftp://||; s|^ftps://||; s|/$||')
-          lftp <<EOF
+          mkdir -p ~/.lftp
+          cat << 'LFTPRC' > ~/.lftp/rc
           set cmd:fail-exit yes
           set ftp:ssl-allow yes
           set ssl:verify-certificate no
           set ftp:passive-mode yes
           set net:max-retries 3
           set net:reconnect-interval-base 5
-          open --env-password -u "$FTP_USERNAME" "$FTP_HOST"
-          mirror -R --delete --parallel=4 --verbose=1 \
-            --exclude-glob '.git*' \
-            --exclude-glob '.well-known/' \
-            --exclude-glob '.well-known/**' \
-            --exclude-glob 'cgi-bin/' \
-            --exclude-glob 'cgi-bin/**' \
-            --exclude-glob 'api/data/*.json' \
-            --exclude-glob 'api/data/*.tmp' \
-            ./out/ "$FTP_TARGET_DIR"
-          bye
-          EOF
+          LFTPRC
+          lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_HOST" -e "mirror -R --delete --parallel=4 --verbose=1 --exclude-glob '.git*' --exclude-glob '.well-known/' --exclude-glob '.well-known/**' --exclude-glob 'cgi-bin/' --exclude-glob 'cgi-bin/**' --exclude-glob 'api/data/*.json' --exclude-glob 'api/data/*.tmp' ./out/ '$FTP_TARGET_DIR'; bye"
