@@ -1,14 +1,49 @@
+import { lookup } from "node:dns/promises";
 import { readdir } from "node:fs/promises";
+import net from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Client } from "basic-ftp";
 
 /** @param {string | undefined} raw */
 export function normalizeFtpHost(raw) {
-  return (raw ?? "")
+  return parseFtpTarget(raw).host;
+}
+
+/**
+ * Parses `FTP_SERVER` flexibly (`145.79.25.142`, `ftp://145.79.25.142:21/`).
+ * @param {string | undefined} raw
+ * @param {string | undefined} [explicitPort]
+ */
+export function parseFtpTarget(raw, explicitPort) {
+  const cleaned = (raw ?? "")
     .trim()
-    .replace(/^ftps?:\/\//i, "")
-    .replace(/\/+$/, "");
+    .replace(/^(?:ftps?|https?):\/\//i, "")
+    .replace(/^[^@/]*@/, "")
+    .split("/")[0]
+    .trim();
+
+  let host = cleaned;
+  let port = Number(explicitPort || "21");
+
+  const portMatch = cleaned.match(/^([^:]+):(\d+)$/);
+  if (portMatch) {
+    host = portMatch[1];
+    port = Number(explicitPort || portMatch[2]);
+  }
+
+  return {
+    host,
+    port: Number.isFinite(port) && port > 0 ? port : 21,
+  };
+}
+
+/**
+ * Hostinger HTTP CDN proxy ranges reject FTP port 21 connections.
+ * @param {string} ip
+ */
+export function isHostingerCdnIp(ip) {
+  return ip.startsWith("88.222.") || ip.startsWith("91.108.") || ip.startsWith("2a02:4780:");
 }
 
 /** @param {string | undefined} raw */
@@ -163,11 +198,56 @@ async function connectWithTlsFallback(client, creds) {
   }
 }
 
+/**
+ * Checks DNS resolution + TCP reachability before FTP login so timeout
+ * failures clearly distinguish a CDN-proxied domain from a firewalled port 21.
+ * @param {string} host
+ * @param {number} port
+ */
+async function probeTcpReachability(host, port) {
+  const isLiteralIp = net.isIP(host) !== 0;
+  let resolvedIp = host;
+  if (!isLiteralIp) {
+    const lookedUp = await lookup(host);
+    resolvedIp = lookedUp.address;
+    console.log(
+      `Resolved FTP_SERVER via DNS (${isHostingerCdnIp(resolvedIp) ? "Hostinger CDN HTTP proxy detected" : "non-CDN address"}).`
+    );
+    if (isHostingerCdnIp(resolvedIp)) {
+      throw new Error(
+        "FTP_SERVER points to a domain behind Hostinger's HTTP CDN proxy, which drops port 21. Use the direct FTP IP (145.79.25.142) from Hostinger -> Files -> FTP Accounts."
+      );
+    }
+  } else {
+    console.log(`Using literal IPv${net.isIP(host)} address on port ${port}.`);
+  }
+
+  await new Promise((resolve, reject) => {
+    const socket = net.connect({ host: resolvedIp, port });
+    socket.setTimeout(10_000);
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve();
+    });
+    socket.once("timeout", () => {
+      socket.destroy();
+      reject(
+        new Error(
+          `TCP connection to port ${port} timed out after 10s from GitHub Actions runner (Hostinger firewall/rate-limit may be blocking port ${port}; enable Advanced -> SSH Access on port 65002 and set SSH_PRIVATE_KEY secret to deploy via rsync instead).`
+        )
+      );
+    });
+    socket.once("error", (err) => {
+      socket.destroy();
+      reject(err);
+    });
+  });
+}
+
 export async function runDeploy() {
-  const host = normalizeFtpHost(process.env.FTP_SERVER);
+  const { host, port } = parseFtpTarget(process.env.FTP_SERVER, process.env.FTP_PORT);
   const user = normalizeFtpUser(process.env.FTP_USERNAME);
   const password = process.env.FTP_PASSWORD ?? "";
-  const port = Number(process.env.FTP_PORT || "21");
   const targetDir = normalizeRemoteDir(process.env.FTP_TARGET_DIR);
   const localDir = path.resolve(process.cwd(), "out");
 
@@ -186,8 +266,9 @@ export async function runDeploy() {
 
   const client = new Client(30_000);
   try {
+    await probeTcpReachability(host, port);
     const mode = await connectWithTlsFallback(client, { host, port, user, password });
-    console.log(`Connected to ${host}:${port} via ${mode.toUpperCase()} (username length: ${user.length}).`);
+    console.log(`Connected via ${mode.toUpperCase()} on port ${port} (username length: ${user.length}).`);
 
     if (targetDir) {
       await client.ensureDir(targetDir);
