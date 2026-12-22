@@ -90,6 +90,28 @@ function hop_sort_articles_desc(array $articles): array {
     return $articles;
 }
 
+function hop_needs_legacy_seed_refresh(array $articles): bool {
+    if (count($articles) === 0) {
+        return false;
+    }
+    $hasLegacySchema = false;
+    foreach ($articles as $item) {
+        if (!is_array($item) || empty($item['isSampleSeed'])) {
+            return false;
+        }
+        if (
+            array_key_exists('monarch', $item)
+            || array_key_exists('primeMinister', $item)
+            || !array_key_exists('people', $item)
+            || !array_key_exists('places', $item)
+            || !array_key_exists('things', $item)
+        ) {
+            $hasLegacySchema = true;
+        }
+    }
+    return $hasLegacySchema;
+}
+
 function hop_load_articles(): array {
     $file = hop_articles_file();
     if (!file_exists($file)) {
@@ -101,6 +123,13 @@ function hop_load_articles(): array {
     $decoded = $raw !== false ? json_decode($raw, true) : null;
     if (!is_array($decoded)) {
         return [];
+    }
+    if (hop_needs_legacy_seed_refresh($decoded)) {
+        $seed = hop_sort_articles_desc(hop_load_seed_articles());
+        if (count($seed) > 0) {
+            hop_atomic_write_json($file, $seed);
+            return $seed;
+        }
     }
     return hop_sort_articles_desc($decoded);
 }
