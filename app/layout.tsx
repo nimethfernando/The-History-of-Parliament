@@ -23,6 +23,13 @@ export const metadata: Metadata = {
   },
   description:
     "Read our latest posts or explore our collection of online articles by Theme, Period, People, Places and Things.",
+  icons: {
+    icon: [
+      { url: "/images/century-fellowship-logo-black.png", type: "image/png" },
+      { url: "/images/century-fellowship-logo.svg", type: "image/svg+xml" },
+    ],
+    apple: "/images/century-fellowship-logo-black.png",
+  },
 };
 
 export default function RootLayout({

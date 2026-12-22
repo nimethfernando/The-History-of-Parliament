@@ -133,7 +133,7 @@ function HeaderContent() {
           href="/"
           className="flex items-center gap-3 text-[#000000] hover:text-[#3b2416] transition-colors shrink-0"
         >
-          <PortcullisEmblem className="w-11 h-11 text-[#3b2416]" />
+          <PortcullisEmblem className="w-12 h-12" />
           <div className="leading-tight">
             <span className="font-display text-[1.4rem] sm:text-[1.6rem] font-bold tracking-tight block">
               Century Fellowship

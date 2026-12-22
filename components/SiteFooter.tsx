@@ -136,7 +136,7 @@ export function SiteFooter() {
           {/* Right 34% — Centered Society Mark & Pill Search */}
           <div className="md:col-span-4 flex flex-col items-start md:items-center">
             <Link href="/" className="flex items-center gap-3 text-[#000000] mb-5">
-              <PortcullisEmblem className="w-11 h-11 text-[#3b2416]" />
+              <PortcullisEmblem className="w-12 h-12" />
               <div className="leading-tight">
                 <span className="font-display text-2xl font-bold block">
                   Century Fellowship
